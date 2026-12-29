@@ -313,20 +313,33 @@ $('restoreBackup').addEventListener('change',async e=>{
 });
 
 
-/* Growth OS v1.7 — optional Supabase account/workspace foundation. */
-const GOS_CLOUD_CONFIG_KEY = 'growth_os_cloud_config_v1';
+/* Growth OS v1.7.1 — centrally configured Supabase account/workspace. */
 let gosSupabase = null;
 let gosCloudUser = null;
 let gosOrganizations = [];
 let gosStores = [];
+const GOS_APP_VERSION = '1.7.1';
+
 function gosCloudFeedback(message, kind='') {
-  const el = $('cloudFeedback');
-  if (!el) return;
-  el.textContent = message;
-  el.className = 'csv-status' + (kind ? ' ' + kind : '');
+  for (const id of ['cloudFeedback','accountAuthFeedback']) {
+    const el = $(id);
+    if (el) {
+      el.textContent = message;
+      el.className = 'csv-status' + (kind ? ' ' + kind : '');
+    }
+  }
 }
 function gosCloudConfigRead() {
-  try { return JSON.parse(localStorage.getItem(GOS_CLOUD_CONFIG_KEY) || 'null'); } catch { return null; }
+  const config = window.GROWTH_OS_SUPABASE_CONFIG || {};
+  if (config.url && config.publishableKey) {
+    return {url: config.url, key: config.publishableKey};
+  }
+  // Backward-compatible fallback for older installations.
+  try {
+    const legacy = JSON.parse(localStorage.getItem('growth_os_cloud_config_v1') || 'null');
+    if (legacy?.url && legacy?.key) return legacy;
+  } catch {}
+  return null;
 }
 function gosCloudSetStatus(text, connected=false) {
   const pill = $('cloudConnectionPill');
@@ -341,186 +354,287 @@ function gosCloudSetStatus(text, connected=false) {
 }
 function gosCloudClient(url, key) {
   if (!window.supabase?.createClient) throw new Error('No se pudo cargar Supabase JS. Revisa tu conexión a internet.');
-  return window.supabase.createClient(url, key, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-}
-async function gosCloudInit() {
-  const saved = gosCloudConfigRead();
-  if (!saved?.url || !saved?.key) { gosCloudSetStatus('Supabase no configurado'); return; }
-  try {
-    gosSupabase = gosCloudClient(saved.url, saved.key);
-    const {data:{session}, error} = await gosSupabase.auth.getSession();
-    if (error) throw error;
-    if (session) { gosCloudUser = session.user; await gosCloudLoadWorkspace(); }
-    else {
-      gosCloudSetStatus('Supabase listo · Inicia sesión');
-      $('cloudAuthPanel').hidden = false;
-      $('cloudAuthMessage').textContent = 'Supabase está configurado. Inicia sesión o crea una cuenta para entrar a tu workspace.';
-    }
-  } catch (err) {
-    gosCloudSetStatus('Error de conexión');
-    gosCloudFeedback(err.message || 'No fue posible conectar con Supabase.', 'error');
-  }
-}
-async function gosCloudSaveConfig() {
-  const url = $('supabaseUrl').value.trim().replace(/\/$/,'');
-  const key = $('supabasePublishableKey').value.trim();
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !key) {
-    gosCloudFeedback('Ingresa un Project URL válido y su publishable key.', 'error'); return;
-  }
-  localStorage.setItem(GOS_CLOUD_CONFIG_KEY, JSON.stringify({url,key}));
-  gosCloudFeedback('Configuración guardada en este navegador. Comprobando sesión…', 'success');
-  await gosCloudInit();
-}
-async function gosCloudAuth(mode) {
-  if (!gosSupabase) { gosCloudFeedback('Primero configura Supabase.', 'error'); return; }
-  const email = $('cloudEmail').value.trim();
-  const password = $('cloudPassword').value;
-  if (!email || password.length < 8) { gosCloudFeedback('Ingresa un correo y una contraseña de al menos 8 caracteres.', 'error'); return; }
-  const result = mode === 'signup'
-    ? await gosSupabase.auth.signUp({email,password})
-    : await gosSupabase.auth.signInWithPassword({email,password});
-  if (result.error) { gosCloudFeedback(result.error.message,'error'); return; }
-  if (mode === 'signup' && !result.data.session) {
-    gosCloudFeedback('Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.','success'); return;
-  }
-  gosCloudUser = result.data.user || result.data.session?.user;
-  await gosCloudLoadWorkspace();
-}
-async function gosCloudLoadWorkspace() {
-  if (!gosSupabase || !gosCloudUser) return;
-  gosRenderAccountControls();
-  $('cloudAuthPanel').hidden = true;
-  $('cloudWorkspacePanel').hidden = false;
-  $('cloudSignOut').disabled = false;
-  const {data:members,error} = await gosSupabase.from('organization_members')
-    .select('organization_id,role,organizations(id,name,slug)')
-    .eq('user_id',gosCloudUser.id);
-  if (error) {
-    gosCloudFeedback('La sesión está activa, pero no se pudieron cargar organizaciones. Verifica migraciones y RLS: '+error.message,'error');
-    gosCloudSetStatus('Autenticado · Falta configurar BD'); return;
-  }
-  gosOrganizations = (members || []).map(x => ({...x.organizations,role:x.role})).filter(x=>x.id);
-  const select = $('cloudOrganization');
-  select.innerHTML = '<option value="">Selecciona organización</option>' + gosOrganizations.map(o =>
-    '<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.name)+' · '+escapeHtml(o.role)+'</option>').join('');
-  $('cloudWorkspaceTitle').textContent = gosCloudUser.email || 'Workspace';
-  gosCloudSetStatus('Supabase conectado',true);
-  gosCloudFeedback('Autenticado correctamente. '+gosOrganizations.length+' workspace(s) disponibles.','success');
-  if (gosOrganizations.length) { select.value = gosOrganizations[0].id; await gosCloudLoadStores(); }
-}
-async function gosCloudCreateOrganization() {
-  const name = $('newOrganizationName').value.trim();
-  if (!name) { gosCloudFeedback('Escribe el nombre de la organización.','error'); return; }
-  const {data,error} = await gosSupabase.functions.invoke('create-organization',{body:{name}});
-  if (error) { gosCloudFeedback('No se pudo crear el workspace: '+error.message+'. Comprueba que la Edge Function esté desplegada.','error'); return; }
-  $('newOrganizationName').value = '';
-  await gosCloudLoadWorkspace();
-}
-async function gosCloudLoadStores() {
-  const orgId = $('cloudOrganization').value;
-  if (!orgId) return;
-  const {data,error} = await gosSupabase.from('stores')
-    .select('id,name,platform,market_code,currency_code').eq('organization_id',orgId).order('name');
-  if (error) { gosCloudFeedback('No fue posible cargar tiendas: '+error.message,'error'); return; }
-  gosStores = data || [];
-  $('cloudStore').innerHTML = '<option value="">Todas las tiendas</option>' + gosStores.map(s =>
-    '<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+' · '+escapeHtml(s.market_code)+'</option>').join('');
-  const {data:connections,error:connectionError} = await gosSupabase.from('integration_directory')
-    .select('provider,status,last_synced_at').eq('organization_id',orgId);
-  if (!connectionError) gosCloudRenderProviderStatus(connections || []);
-}
-function gosCloudRenderProviderStatus(connections) {
-  const byProvider = new Map(connections.map(c=>[c.provider,c]));
-  document.querySelectorAll('[data-provider]').forEach(button=>{
-    const article = button.closest('.integration-card');
-    const entry = byProvider.get(button.dataset.provider);
-    const state = article?.querySelector('.integration-state');
-    if (!state) return;
-    state.textContent = entry?.status==='connected' ? 'API conectada' :
-      entry?.status==='error' ? 'Error de conexión' :
-      entry?.status==='expired' ? 'Token vencido' : 'API no conectada';
-    state.className = 'integration-state ' + (entry?.status==='connected' ? 'cloud-connected' : 'api-state');
+  return window.supabase.createClient(url,key,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
 }
-async function gosCloudSignOut() {
-  if (!gosSupabase) return;
-  const {error} = await gosSupabase.auth.signOut();
-  if (error) { gosCloudFeedback(error.message,'error'); return; }
-  gosCloudUser = null;
-  gosRenderAccountControls();
-  $('cloudWorkspacePanel').hidden = true;
-  $('cloudAuthPanel').hidden = false;
-  gosCloudSetStatus('Supabase listo · Sin sesión');
-  gosCloudFeedback('Sesión cerrada. Los datos locales siguen disponibles.','success');
-}
-$('saveCloudConfig')?.addEventListener('click',gosCloudSaveConfig);
-$('cloudSignIn')?.addEventListener('click',()=>gosCloudAuth('signin'));
-$('cloudSignUp')?.addEventListener('click',()=>gosCloudAuth('signup'));
-$('cloudSignOut')?.addEventListener('click',gosCloudSignOut);
-$('createOrganization')?.addEventListener('click',gosCloudCreateOrganization);
-$('createStore')?.addEventListener('click',gosCloudCreateStore);
-
-async function gosCloudCreateStore() {
-  if (!gosSupabase) { gosCloudFeedback('Primero inicia sesión en Supabase.','error'); return; }
-  const orgId = $('cloudOrganization').value;
-  const name = $('newStoreName').value.trim();
-  if (!orgId || !name) { gosCloudFeedback('Selecciona un workspace e indica el nombre de la tienda.','error'); return; }
-  const payload = {
-    organization_id: orgId,
-    name,
-    platform: $('newStorePlatform').value,
-    domain: $('newStoreDomain').value.trim() || null,
-    market_code: $('newStoreMarket').value,
-    currency_code: $('newStoreCurrency').value,
-    timezone: $('settingTimezone')?.value || 'America/Bogota'
-  };
-  const {error} = await gosSupabase.from('stores').insert(payload);
-  if (error) { gosCloudFeedback('No se pudo registrar la tienda: '+error.message,'error'); return; }
-  $('newStoreName').value = '';
-  $('newStoreDomain').value = '';
-  await gosCloudLoadStores();
-  gosCloudFeedback('Tienda registrada correctamente.','success');
-}
-
-$('cloudOrganization')?.addEventListener('change',gosCloudLoadStores);
-$('refreshCloudData')?.addEventListener('click',gosCloudLoadWorkspace);
-gosRenderAccountControls();
-if ($('supabaseUrl')) {
-  const saved = gosCloudConfigRead();
-  if (saved) { $('supabaseUrl').value = saved.url; $('supabasePublishableKey').value = saved.key; }
-}
-document.querySelectorAll('[data-provider]').forEach(button=>button.addEventListener('click',()=>{
-  const provider = button.dataset.provider;
-  $('sourcePlatform').value = provider==='google_ads' ? 'google' : provider;
-  const labels = {meta:'Meta Ads',google:'Google Ads',ga4:'Google Analytics 4',shopify:'Shopify',woocommerce:'WooCommerce',tiktok:'TikTok Ads',pinterest:'Pinterest Ads',linkedin:'LinkedIn Ads',xads:'X Ads'};
-  $('sourceHint').textContent = 'Importa un reporte exportado desde '+(labels[provider] || provider)+'. La importación local sigue disponible.';
-  document.querySelector('[data-tab="meta"]').click();
-  $('csvFile').click();
-}));
-gosCloudInit();
-
-
-/* Global account controls — visible from every Growth OS section. */
 function gosRenderAccountControls() {
   const signedIn = Boolean(gosCloudUser);
   const email = $('accountEmail');
   const identity = $('accountIdentity');
   const signIn = $('globalSignIn');
+  const signUp = $('globalSignUp');
   const signOut = $('globalSignOut');
-  if (email) email.textContent = signedIn
-    ? (gosCloudUser.email || 'Sesión autenticada')
-    : 'Sin sesión activa';
-  if (identity) identity.classList.toggle('account-is-connected', signedIn);
+  if (email) email.textContent = signedIn ? (gosCloudUser.email || 'Sesión autenticada') : 'Sin sesión activa';
+  if (identity) identity.classList.toggle('account-is-connected',signedIn);
   if (signIn) signIn.hidden = signedIn;
+  if (signUp) signUp.hidden = signedIn;
   if (signOut) signOut.hidden = !signedIn;
 }
-$('globalSignOut')?.addEventListener('click', gosCloudSignOut);
-$('globalSignIn')?.addEventListener('click', () => {
-  const integrationsNav = document.querySelector('[data-tab="integrations"]');
-  integrationsNav?.click();
-  $('cloudConsole')?.scrollIntoView({behavior:'smooth', block:'center'});
-  setTimeout(() => {
-    if (gosCloudConfigRead()) $('cloudEmail')?.focus();
-    else $('supabaseUrl')?.focus();
-  }, 250);
-});
+function gosShowAccountAuth(mode='signin') {
+  if (gosCloudUser) return;
+  const panel = $('accountAuthPanel');
+  if (!panel) return;
+  panel.hidden = false;
+  $('accountAuthTitle').textContent = mode === 'signup' ? 'Crea tu cuenta de Growth OS' : 'Inicia sesión en Growth OS';
+  $('accountAuthDescription').textContent = mode === 'signup'
+    ? 'Regístrate con tu correo electrónico y una contraseña segura.'
+    : 'Accede con el correo y la contraseña de tu cuenta.';
+  $('accountAuthEmail')?.focus();
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function gosCloudClientRedirect() {
+  return window.location.origin + '/';
+}
+async function gosCloudInit() {
+  const saved = gosCloudConfigRead();
+  if (!saved?.url || !saved?.key) {
+    gosCloudSetStatus('Configuración de nube incompleta');
+    $('cloudAuthMessage').textContent = 'La conexión central de Supabase necesita configuración administrativa.';
+    gosCloudFeedback('No se encontró la configuración pública de Supabase. Contacta al administrador.');
+    return;
+  }
+  try {
+    gosSupabase = gosCloudClient(saved.url,saved.key);
+    const {data:{session},error} = await gosSupabase.auth.getSession();
+    if (error) throw error;
+    if (session?.user) {
+      gosCloudUser = session.user;
+      await gosCloudLoadWorkspace();
+    } else {
+      gosCloudUser = null;
+      $('cloudWorkspacePanel').hidden = true;
+      $('cloudWorkspaceTitle').textContent = 'Workspace de Growth OS';
+      $('cloudAuthMessage').textContent = 'Inicia sesión o crea una cuenta para administrar tus organizaciones y tiendas.';
+      gosCloudSetStatus('Supabase listo · Inicia sesión');
+      gosCloudFeedback('Supabase está configurado. Puedes iniciar sesión o crear tu cuenta desde la parte superior.');
+    }
+  } catch (err) {
+    gosCloudSetStatus('Error de conexión');
+    gosCloudFeedback(err.message || 'No fue posible conectar con Supabase.','error');
+  }
+}
+async function gosCloudAuth(mode) {
+  if (!gosSupabase) {
+    gosCloudFeedback('Estamos conectando con Supabase. Recarga la página e inténtalo de nuevo.','error');
+    return;
+  }
+  const email = $('accountAuthEmail').value.trim();
+  const password = $('accountAuthPassword').value;
+  if (!email || password.length < 8) {
+    gosCloudFeedback('Ingresa un correo válido y una contraseña de al menos 8 caracteres.','error');
+    return;
+  }
+  const buttons = [$('accountLogin'),$('accountRegister')].filter(Boolean);
+  buttons.forEach(button=>button.disabled=true);
+  try {
+    const result = mode === 'signup'
+      ? await gosSupabase.auth.signUp({
+          email,
+          password,
+          options:{emailRedirectTo:gosCloudClientRedirect()}
+        })
+      : await gosSupabase.auth.signInWithPassword({email,password});
+    if (result.error) {
+      gosCloudFeedback(result.error.message,'error');
+      return;
+    }
+    if (mode === 'signup' && !result.data.session) {
+      gosCloudFeedback('Cuenta creada. Confirma tu correo desde el enlace que te enviamos y luego inicia sesión.','success');
+      $('accountAuthPassword').value='';
+      $('accountAuthTitle').textContent='Confirma tu correo';
+      $('accountAuthDescription').textContent='Después de confirmar el correo, vuelve aquí e inicia sesión.';
+      return;
+    }
+    gosCloudUser = result.data.user || result.data.session?.user || null;
+    if (gosCloudUser) await gosCloudLoadWorkspace();
+  } catch (err) {
+    gosCloudFeedback(err.message || 'No fue posible completar la autenticación.','error');
+  } finally {
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
+async function gosCloudLoadWorkspace() {
+  if (!gosSupabase || !gosCloudUser) return;
+  gosRenderAccountControls();
+  $('accountAuthPanel').hidden=true;
+  $('cloudWorkspacePanel').hidden=false;
+  $('cloudWorkspaceTitle').textContent=gosCloudUser.email || 'Workspace';
+  $('cloudAuthMessage').textContent='Sesión autenticada. Administra tus organizaciones y tiendas.';
+  const {data:members,error}=await gosSupabase.from('organization_members')
+    .select('organization_id,role,organizations(id,name,slug)')
+    .eq('user_id',gosCloudUser.id);
+  if (error) {
+    gosCloudFeedback('La sesión está activa, pero no se pudieron cargar organizaciones. Verifica migraciones y RLS: '+error.message,'error');
+    gosCloudSetStatus('Autenticado · Falta configurar BD');
+    return;
+  }
+  gosOrganizations=(members||[]).map(x=>({...x.organizations,role:x.role})).filter(x=>x.id);
+  const select=$('cloudOrganization');
+  select.innerHTML='<option value="">Selecciona organización</option>'+
+    gosOrganizations.map(o=>'<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.name)+' · '+escapeHtml(o.role)+'</option>').join('');
+  gosCloudSetStatus('Supabase conectado',true);
+  gosCloudFeedback('Autenticado correctamente. '+gosOrganizations.length+' workspace(s) disponibles.','success');
+  if (gosOrganizations.length) {
+    select.value=gosOrganizations[0].id;
+    await gosCloudLoadStores();
+  } else {
+    $('cloudStore').innerHTML='<option value="">Primero registra una tienda</option>';
+    $('cloudAuthMessage').textContent='Tu cuenta está lista. Crea tu primer workspace para comenzar.';
+  }
+}
+async function gosCloudCreateOrganization() {
+  if (!gosSupabase || !gosCloudUser) {
+    gosCloudFeedback('Inicia sesión para crear una organización.','error');
+    return;
+  }
+  const name=$('newOrganizationName').value.trim();
+  if (!name) {
+    gosCloudFeedback('Escribe el nombre de la organización.','error');
+    return;
+  }
+  const button=$('createOrganization');
+  if (button) button.disabled=true;
+  try {
+    const {data,error}=await gosSupabase.functions.invoke('create-organization',{body:{name}});
+    if (error) {
+      gosCloudFeedback('No se pudo crear el workspace: '+error.message+'. Comprueba la Edge Function y sus secretos.','error');
+      return;
+    }
+    $('newOrganizationName').value='';
+    await gosCloudLoadWorkspace();
+  } catch (err) {
+    gosCloudFeedback(err.message || 'No fue posible crear el workspace.','error');
+  } finally {
+    if (button) button.disabled=false;
+  }
+}
+async function gosCloudLoadStores() {
+  const orgId=$('cloudOrganization').value;
+  if (!orgId || !gosSupabase) return;
+  const {data,error}=await gosSupabase.from('stores')
+    .select('id,name,platform,market_code,currency_code').eq('organization_id',orgId).order('name');
+  if (error) {
+    gosCloudFeedback('No fue posible cargar tiendas: '+error.message,'error');
+    return;
+  }
+  gosStores=data||[];
+  $('cloudStore').innerHTML='<option value="">Todas las tiendas</option>'+
+    gosStores.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+' · '+escapeHtml(s.market_code)+'</option>').join('');
+  const {data:connections,error:connectionError}=await gosSupabase.from('integration_directory')
+    .select('provider,status,last_synced_at').eq('organization_id',orgId);
+  if (!connectionError) gosCloudRenderProviderStatus(connections||[]);
+}
+function gosCloudRenderProviderStatus(connections) {
+  const byProvider=new Map(connections.map(c=>[c.provider,c]));
+  document.querySelectorAll('[data-provider]').forEach(button=>{
+    const article=button.closest('.integration-card');
+    const entry=byProvider.get(button.dataset.provider);
+    const state=article?.querySelector('.integration-state');
+    if (!state) return;
+    state.textContent=entry?.status==='connected'?'API conectada':
+      entry?.status==='error'?'Error de conexión':
+      entry?.status==='expired'?'Token vencido':'API no conectada';
+    state.className='integration-state '+(entry?.status==='connected'?'cloud-connected':'api-state');
+  });
+}
+async function gosCloudSignOut() {
+  if (!gosSupabase) return;
+  const {error}=await gosSupabase.auth.signOut();
+  if (error) {
+    gosCloudFeedback(error.message,'error');
+    return;
+  }
+  gosCloudUser=null;
+  gosOrganizations=[];
+  gosStores=[];
+  $('cloudWorkspacePanel').hidden=true;
+  $('accountAuthPanel').hidden=true;
+  $('cloudWorkspaceTitle').textContent='Workspace de Growth OS';
+  $('cloudAuthMessage').textContent='Inicia sesión o crea una cuenta para administrar tus organizaciones y tiendas.';
+  gosCloudSetStatus('Supabase listo · Sin sesión');
+  gosCloudFeedback('Sesión cerrada correctamente. Tus importaciones locales se conservaron.','success');
+}
+$('accountLogin')?.addEventListener('click',()=>gosCloudAuth('signin'));
+$('accountRegister')?.addEventListener('click',()=>gosCloudAuth('signup'));
+$('accountAuthClose')?.addEventListener('click',()=>{$('accountAuthPanel').hidden=true;});
+$('globalSignIn')?.addEventListener('click',()=>gosShowAccountAuth('signin'));
+$('globalSignUp')?.addEventListener('click',()=>gosShowAccountAuth('signup'));
+$('globalSignOut')?.addEventListener('click',gosCloudSignOut);
+$('createOrganization')?.addEventListener('click',gosCloudCreateOrganization);
+$('createStore')?.addEventListener('click',gosCloudCreateStore);
+$('cloudOrganization')?.addEventListener('change',gosCloudLoadStores);
+$('refreshCloudData')?.addEventListener('click',gosCloudLoadWorkspace);
+
+async function gosCloudCreateStore() {
+  if (!gosSupabase || !gosCloudUser) {
+    gosCloudFeedback('Inicia sesión para registrar una tienda.','error');
+    return;
+  }
+  const orgId=$('cloudOrganization').value;
+  const name=$('newStoreName').value.trim();
+  if (!orgId || !name) {
+    gosCloudFeedback('Selecciona un workspace e indica el nombre de la tienda.','error');
+    return;
+  }
+  const payload={
+    organization_id:orgId,
+    name,
+    platform:$('newStorePlatform').value,
+    domain:$('newStoreDomain').value.trim() || null,
+    market_code:$('newStoreMarket').value,
+    currency_code:$('newStoreCurrency').value,
+    timezone:$('settingTimezone')?.value || 'America/Bogota'
+  };
+  const button=$('createStore');
+  if (button) button.disabled=true;
+  try {
+    const {error}=await gosSupabase.from('stores').insert(payload);
+    if (error) {
+      gosCloudFeedback('No se pudo registrar la tienda: '+error.message,'error');
+      return;
+    }
+    $('newStoreName').value='';
+    $('newStoreDomain').value='';
+    await gosCloudLoadStores();
+    gosCloudFeedback('Tienda registrada correctamente.','success');
+  } catch (err) {
+    gosCloudFeedback(err.message || 'No fue posible registrar la tienda.','error');
+  } finally {
+    if (button) button.disabled=false;
+  }
+}
+
+document.querySelectorAll('[data-provider]').forEach(button=>button.addEventListener('click',()=>{
+  const provider=button.dataset.provider;
+  $('sourcePlatform').value=provider==='google_ads'?'google':provider;
+  const labels={meta:'Meta Ads',google:'Google Ads',ga4:'Google Analytics 4',shopify:'Shopify',woocommerce:'WooCommerce',tiktok:'TikTok Ads',pinterest:'Pinterest Ads',linkedin:'LinkedIn Ads',xads:'X Ads'};
+  $('sourceHint').textContent='Importa un informe exportado desde '+(labels[provider]||provider)+'. La importación local sigue disponible.';
+  document.querySelector('[data-tab="meta"]').click();
+  $('csvFile').click();
+}));
+gosRenderAccountControls();
+gosCloudInit();
+
+/* Release checker: fetches version.json without cache and preserves auth/local data on refresh. */
+async function gosCheckForAppUpdates() {
+  try {
+    const response=await fetch('version.json?check='+Date.now(),{cache:'no-store'});
+    if (!response.ok) return;
+    const latest=await response.json();
+    if (!latest.version || latest.version===GOS_APP_VERSION) return;
+    const versionEl=$('appUpdateVersion');
+    const notice=$('appUpdateNotice');
+    if (versionEl) versionEl.textContent=latest.version;
+    if (notice) notice.hidden=false;
+    $('applyAppUpdate')?.addEventListener('click',()=>{
+      const url=new URL(window.location.href);
+      url.searchParams.set('appVersion',latest.version);
+      url.searchParams.set('refresh',String(Date.now()));
+      window.location.replace(url.toString());
+    },{once:true});
+  } catch {
+    // Version checking is optional; offline/blocked requests must not break the app.
+  }
+}
+gosCheckForAppUpdates();
