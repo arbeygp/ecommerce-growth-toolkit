@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
-  <title>Growth OS | E-commerce & Meta Ads Analytics</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.6.0">
+  <title>Growth OS | Growth Intelligence Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="src/styles.css?v=1.7.0">
 </head>
 <body>
 <div class="app">
@@ -18,7 +19,9 @@
     <button class="nav" data-tab="campaigns">▤ <span>Campañas</span></button>
     <button class="nav" data-tab="intelligence">✦ <span>Inteligencia</span></button>
     <button class="nav" data-tab="integrations">◎ <span>Integraciones</span></button>
-    <div class="side-bottom"><span class="status-dot"></span> CSV import · Local analytics</div>
+    <button class="nav" data-tab="reports">▦ <span>Report Studio</span></button>
+    <button class="nav" data-tab="settings">⚙ <span>Configuración</span></button>
+    <div class="side-bottom"><span class="status-dot"></span id="backendStatus"><span class="status-dot"></span> Modo local · Cloud pendiente</div>
   </aside>
   <main class="main">
     <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button></div></header>
@@ -150,7 +153,31 @@
         <div class="integration-hero-copy"><div class="eyebrow">CONNECTED GROWTH ECOSYSTEM</div><h2>Unifica tus canales de adquisición y ventas.</h2><p>Centraliza publicidad, analítica y comercio en un mismo espacio. Importa archivos desde hoy y prepara las conexiones API seguras por proveedor.</p><button class="btn primary" id="goImport">Importar datos</button></div>
         <div class="integration-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">G</div><span class="orbit-node node-meta">M</span><span class="orbit-node node-google">G</span><span class="orbit-node node-shop">S</span><span class="orbit-node node-tiktok">T</span><span class="orbit-node node-ga">A</span></div>
       </div>
-      <div class="section-head"><div><h2>Fuentes disponibles</h2><p>Selecciona una plataforma para importar sus reportes.</p></div><span class="chip">9 CONECTORES</span></div>
+      <div class="cloud-console">
+        <div class="cloud-console-head"><div><span class="eyebrow">GROWTH OS CLOUD</span><h3 id="cloudWorkspaceTitle">Conecta tu workspace</h3><p id="cloudAuthMessage">Configura Supabase para habilitar autenticación, organizaciones, tiendas y sincronización centralizada.</p></div><span id="cloudConnectionPill" class="integration-state api-state">Supabase no configurado</span></div>
+        <div class="cloud-config-grid">
+          <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://TU-PROJECT-REF.supabase.co" autocomplete="url"></label>
+          <label>Publishable key<input id="supabasePublishableKey" type="password" placeholder="sb_publishable_..." autocomplete="off"></label>
+        </div>
+        <div class="cloud-actions"><button class="btn primary" id="saveCloudConfig">Guardar y conectar</button><button class="btn ghost" id="cloudSignOut" disabled>Cerrar sesión</button><span class="tiny-note">Solo la publishable key puede estar en el navegador. Nunca ingreses service_role, sb_secret ni tokens de proveedores.</span></div>
+        <div id="cloudAuthPanel" class="cloud-auth-panel" hidden>
+          <div class="cloud-auth-grid">
+            <label>Correo electrónico<input id="cloudEmail" type="email" placeholder="nombre@empresa.com" autocomplete="email"></label>
+            <label>Contraseña<input id="cloudPassword" type="password" placeholder="Mínimo 8 caracteres" autocomplete="current-password"></label>
+          </div>
+          <div class="cloud-actions"><button class="btn primary" id="cloudSignIn">Iniciar sesión</button><button class="btn ghost" id="cloudSignUp">Crear cuenta</button></div>
+        </div>
+        <div id="cloudWorkspacePanel" hidden>
+          <div class="cloud-workspace-grid">
+            <label>Workspace<select id="cloudOrganization"><option value="">Selecciona organización</option></select></label>
+            <label>Tienda<select id="cloudStore"><option value="">Todas las tiendas</option></select></label>
+            <label>Nueva organización<input id="newOrganizationName" type="text" placeholder="Nombre de empresa"></label>
+          </div>
+          <div class="cloud-actions"><button class="btn ghost" id="createOrganization">Crear organización</button><button class="btn ghost" id="refreshCloudData">Actualizar datos</button></div>
+        </div>
+        <div id="cloudFeedback" class="csv-status" aria-live="polite">El modo local seguirá funcionando aunque Supabase no esté configurado.</div>
+      </div>
+      <div class="section-head"><div><h2>Conectores y fuentes</h2><p>API: estado real de conexión. Archivo: importación existente.</p></div><span class="chip">API + FILE IMPORT</span></div>
       <div class="integration-grid">
         <article class="integration-card featured"><div class="integration-card-top"><span class="provider-logo meta-logo">M</span><span class="integration-state file-state">Importación disponible</span></div><h3>Meta Ads</h3><p>Campañas, conjuntos, anuncios, impresiones, clics, compras y valor atribuido.</p><button class="integration-action" data-provider="meta">Importar reporte <span>↗</span></button></article>
         <article class="integration-card"><div class="integration-card-top"><span class="provider-logo google-logo">G</span><span class="integration-state file-state">Importación disponible</span></div><h3>Google Ads</h3><p>Coste, impresiones, clics, conversiones, valor de conversión y campañas.</p><button class="integration-action" data-provider="google">Importar reporte <span>↗</span></button></article>
@@ -162,15 +189,33 @@
         <article class="integration-card"><div class="integration-card-top"><span class="provider-logo linkedin-logo">in</span><span class="integration-state file-state">Importación disponible</span></div><h3>LinkedIn Ads</h3><p>Impresiones, clics, leads, gasto, conversiones y coste por resultado.</p><button class="integration-action" data-provider="linkedin">Importar reporte <span>↗</span></button></article>
         <article class="integration-card"><div class="integration-card-top"><span class="provider-logo x-logo">X</span><span class="integration-state file-state">Importación disponible</span></div><h3>X Ads</h3><p>Inversión, impresiones, interacciones, clics y conversiones.</p><button class="integration-action" data-provider="xads">Importar reporte <span>↗</span></button></article>
       </div>
-      <div class="api-readiness"><div><span class="api-readiness-icon">⌁</span><div><h3>Conexiones API seguras</h3><p>Las conexiones directas requieren OAuth, backend y almacenamiento seguro de tokens. Esta versión no solicita ni almacena credenciales de proveedores.</p></div></div><span class="integration-state api-state">API pendiente de backend</span></div>
+      <div class="api-readiness"><div><span class="api-readiness-icon">⌁</span><div><h3>Conectores API</h3><p>La infraestructura de cuenta y workspace se habilita con Supabase. Cada proveedor requiere OAuth, permisos y sincronizador específico; por ahora ninguno se reporta como conectado.</p></div></div><span class="integration-state api-state" id="providerApiStatus">Conectores por implementar</span></div>
     </section>
     <section class="tab-panel" id="campaigns">
       <div class="section-head"><div><h2>Comparador de campañas</h2><p>Registra campañas y compara resultados.</p></div><button class="btn primary" id="addCampaign">+ Añadir campaña</button></div>
       <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
       <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
     </section>
-    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.6 · Multi-Channel Growth Platform</span></footer>
+    <section class="tab-panel" id="reports">
+      <div class="section-head"><div><h2>Report Studio</h2><p>Informes ejecutivos semanales, mensuales y anuales.</p></div><span class="chip">REPORTING ENGINE</span></div>
+      <div class="report-period-grid">
+        <article class="report-period-card"><span class="eyebrow">01 · SEMANAL</span><h3>Weekly Growth Review</h3><p>Ventas, pauta, tráfico, embudo, anuncios ganadores, email marketing, alertas y acciones para la siguiente semana.</p><span class="integration-state api-state">Plantilla diseñada · Motor pendiente</span></article>
+        <article class="report-period-card"><span class="eyebrow">02 · MENSUAL</span><h3>Monthly Business Review</h3><p>Comparativa interanual, rentabilidad, adquisición, retención, productos, clientes, ciudades y análisis por mercado.</p><span class="integration-state api-state">Plantilla diseñada · Motor pendiente</span></article>
+        <article class="report-period-card"><span class="eyebrow">03 · ANUAL</span><h3>Annual Growth Report</h3><p>Evolución anual, estacionalidad, LTV, cohortes, canales, categorías, rentabilidad y planificación estratégica.</p><span class="integration-state api-state">Plantilla diseñada · Motor pendiente</span></article>
+      </div>
+      <div class="form-card"><h3>Generación de informes</h3><p>El motor consolidará datos de tienda y canales, evitará duplicaciones de atribución y generará PDF, presentación y Excel.</p><div class="cloud-actions"><button class="btn ghost" disabled>Generar semanal</button><button class="btn ghost" disabled>Generar mensual</button><button class="btn ghost" disabled>Generar anual</button></div><div class="csv-status">Primero debemos completar la conexión de datos y el diccionario unificado de KPIs.</div></div>
+    </section>
+    <section class="tab-panel" id="settings">
+      <div class="section-head"><div><h2>Configuración de Growth OS</h2><p>Preferencias de análisis y gobierno de datos.</p></div></div>
+      <div class="form-card"><h3>Configuración del workspace</h3><div class="form-grid">
+        <label>Moneda principal<select id="settingCurrency"><option value="COP">COP · Peso colombiano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option><option value="MXN">MXN · Peso mexicano</option></select></label>
+        <label>Zona horaria<select id="settingTimezone"><option value="America/Bogota">America/Bogota</option><option value="America/Mexico_City">America/Mexico_City</option><option value="America/New_York">America/New_York</option><option value="Europe/Madrid">Europe/Madrid</option></select></label>
+        <label>Comparación por defecto<select id="settingComparison"><option value="previous_period">Periodo anterior</option><option value="year_over_year">Año anterior</option></select></label>
+      </div></div>
+      <div class="form-card"><h3>Privacidad y seguridad</h3><p>La publishable key Supabase se utiliza con políticas RLS. Las credenciales de anuncios, tiendas y analítica solo se custodiarán en el backend.</p><p>La app no enviará los archivos locales a la nube sin una acción explícita de importación/sincronización.</p></div>
+    </section>
+    <footer><span>Growth OS · Growth Intelligence Platform</span><span>v1.7.0 · Cloud & API Foundation</span></footer>
   </main>
 </div>
-<script src="src/app.js?v=1.6.0"></script>
+<script src="src/app.js?v=1.7.0"></script>
 </body></html>
