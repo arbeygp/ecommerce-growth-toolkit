@@ -191,3 +191,15 @@ The initial cloud foundation stores organizations, memberships, stores, integrat
 - Adds the missing integration ecosystem layout styles: orbit illustration, provider cards, API status and responsive behaviour.
 - Restores the Import data hero action to open the file importer.
 - Checks for new releases on load, when the tab becomes visible, and every five minutes. Updates are opt-in via the update banner and do not clear stored sessions or local datasets.
+
+
+## v1.8.1 — OAuth authorization foundation
+
+- Adds "Conectar API" for Meta Ads, Google Ads, GA4, LinkedIn Ads and Pinterest.
+- Uses a server-side OAuth authorization-code flow with short-lived, single-use, hashed state values.
+- Provider access/refresh tokens are encrypted with AES-256-GCM before insertion into the integrations table.
+- Provider API synchronization, account discovery and metric normalization are still a subsequent phase; authorization alone does not mean metrics have started syncing.
+- Shopify, WooCommerce, TikTok and X are explicitly marked as API flows in preparation; CSV/XLSX/XLS import remains available for every source.
+- Register this callback URL in each provider developer app: `https://nswseglmtpagmevzivme.supabase.co/functions/v1/oauth-callback`.
+- Edge Function Secrets required: `META_CLIENT_ID`, `META_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`, `OAUTH_TOKEN_ENCRYPTION_KEY` and `GROWTH_OS_APP_URL`.
+- Google Ads, LinkedIn Marketing and Pinterest may require provider API product approval and additional provider-specific credentials before report calls are allowed.
