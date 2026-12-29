@@ -5,7 +5,7 @@
   <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
   <title>Growth OS | Growth Intelligence Platform</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="src/styles.css?v=1.7.0">
+  <link rel="stylesheet" href="src/styles.css?v=1.7.1">
 </head>
 <body>
 <div class="app">
@@ -24,7 +24,20 @@
     <div class="side-bottom" id="backendStatus"><span class="status-dot"></span> Modo local · Cloud pendiente</div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button><div class="account-controls"><div class="account-identity" id="accountIdentity"><span class="account-avatar">G</span><span><b>Cuenta</b><small id="accountEmail">Comprobando sesión…</small></span></div><button class="btn ghost" id="globalSignIn" hidden>Iniciar sesión</button><button class="btn ghost" id="globalSignOut" hidden>Cerrar sesión</button></div></div></header>
+    <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button><div class="account-controls"><div class="account-identity" id="accountIdentity"><span class="account-avatar">G</span><span><b>Cuenta</b><small id="accountEmail">Conectando cuenta…</small></span></div><button class="btn ghost" id="globalSignIn" hidden>Iniciar sesión</button><button class="btn ghost" id="globalSignUp" hidden>Crear cuenta</button><button class="btn ghost" id="globalSignOut" hidden>Cerrar sesión</button></div></div></header>
+    <section class="account-auth-panel" id="accountAuthPanel" hidden>
+  <div class="account-auth-heading"><div><span class="eyebrow">GROWTH OS ACCOUNT</span><h2 id="accountAuthTitle">Accede a Growth OS</h2><p id="accountAuthDescription">Inicia sesión con tu correo o crea una cuenta nueva.</p></div><button class="btn ghost" id="accountAuthClose" type="button">Cerrar</button></div>
+  <div class="account-auth-grid">
+    <label>Correo electrónico<input id="accountAuthEmail" type="email" placeholder="nombre@empresa.com" autocomplete="email"></label>
+    <label>Contraseña<input id="accountAuthPassword" type="password" placeholder="Mínimo 8 caracteres" autocomplete="current-password"></label>
+  </div>
+  <div class="cloud-actions"><button class="btn primary" id="accountLogin" type="button">Iniciar sesión</button><button class="btn ghost" id="accountRegister" type="button">Crear cuenta</button></div>
+  <div id="accountAuthFeedback" class="csv-status" aria-live="polite">La cuenta se administra de forma segura con Supabase.</div>
+</section>
+<div class="app-update-notice" id="appUpdateNotice" hidden>
+  <span><b>Nueva versión disponible</b><small>Growth OS <span id="appUpdateVersion">—</span> está lista. Tu sesión y tus datos locales se conservan.</small></span>
+  <button class="btn primary" id="applyAppUpdate" type="button">Actualizar ahora</button>
+</div>
     <section class="notice"><b>Importación CSV disponible</b><span>Importa datos de tus plataformas de marketing y e-commerce en CSV o Excel. Growth OS conserva las columnas originales y detecta métricas compatibles.</span></section>
 
     <section class="tab-panel active" id="overview">
@@ -154,26 +167,14 @@
         <div class="integration-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">G</div><span class="orbit-node node-meta">M</span><span class="orbit-node node-google">G</span><span class="orbit-node node-shop">S</span><span class="orbit-node node-tiktok">T</span><span class="orbit-node node-ga">A</span></div>
       </div>
       <div class="cloud-console" id="cloudConsole">
-        <div class="cloud-console-head"><div><span class="eyebrow">GROWTH OS CLOUD</span><h3 id="cloudWorkspaceTitle">Conecta tu workspace</h3><p id="cloudAuthMessage">Configura Supabase para habilitar autenticación, organizaciones, tiendas y sincronización centralizada.</p></div><span id="cloudConnectionPill" class="integration-state api-state">Supabase no configurado</span></div>
-        <div class="cloud-config-grid">
-          <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://TU-PROJECT-REF.supabase.co" autocomplete="url"></label>
-          <label>Publishable key<input id="supabasePublishableKey" type="password" placeholder="sb_publishable_..." autocomplete="off"></label>
-        </div>
-        <div class="cloud-actions"><button class="btn primary" id="saveCloudConfig">Guardar y conectar</button><button class="btn ghost" id="cloudSignOut" disabled>Cerrar sesión</button><span class="tiny-note">Solo la publishable key puede estar en el navegador. Nunca ingreses service_role, sb_secret ni tokens de proveedores.</span></div>
-        <div id="cloudAuthPanel" class="cloud-auth-panel" hidden>
-          <div class="cloud-auth-grid">
-            <label>Correo electrónico<input id="cloudEmail" type="email" placeholder="nombre@empresa.com" autocomplete="email"></label>
-            <label>Contraseña<input id="cloudPassword" type="password" placeholder="Mínimo 8 caracteres" autocomplete="current-password"></label>
-          </div>
-          <div class="cloud-actions"><button class="btn primary" id="cloudSignIn">Iniciar sesión</button><button class="btn ghost" id="cloudSignUp">Crear cuenta</button></div>
-        </div>
+        <div class="cloud-console-head"><div><span class="eyebrow">GROWTH OS CLOUD</span><h3 id="cloudWorkspaceTitle">Workspace de Growth OS</h3><p id="cloudAuthMessage">Inicia sesión o crea una cuenta para administrar tus organizaciones y tiendas.</p></div><span id="cloudConnectionPill" class="integration-state api-state">Conectando con Supabase…</span></div>
         <div id="cloudWorkspacePanel" hidden>
           <div class="cloud-workspace-grid">
             <label>Workspace<select id="cloudOrganization"><option value="">Selecciona organización</option></select></label>
             <label>Tienda<select id="cloudStore"><option value="">Todas las tiendas</option></select></label>
             <label>Nueva organización<input id="newOrganizationName" type="text" placeholder="Nombre de empresa"></label>
           </div>
-          <div class="cloud-actions"><button class="btn ghost" id="createOrganization">Crear organización</button><button class="btn ghost" id="refreshCloudData">Actualizar datos</button></div>
+          <div class="cloud-actions"><button class="btn ghost" id="createOrganization" type="button">Crear organización</button><button class="btn ghost" id="refreshCloudData" type="button">Actualizar datos</button></div>
           <div class="cloud-store-create">
             <h4>Registrar tienda</h4>
             <div class="cloud-store-create-grid">
@@ -183,10 +184,10 @@
               <label>Mercado<select id="newStoreMarket"><option value="CO">Colombia</option><option value="US">Estados Unidos</option><option value="MX">México</option><option value="ES">España</option></select></label>
               <label>Moneda<select id="newStoreCurrency"><option value="COP">COP</option><option value="USD">USD</option><option value="MXN">MXN</option><option value="EUR">EUR</option></select></label>
             </div>
-            <button class="btn ghost" id="createStore">Guardar tienda</button>
+            <button class="btn ghost" id="createStore" type="button">Guardar tienda</button>
           </div>
         </div>
-        <div id="cloudFeedback" class="csv-status" aria-live="polite">El modo local seguirá funcionando aunque Supabase no esté configurado.</div>
+        <div id="cloudFeedback" class="csv-status" aria-live="polite">La conexión con la nube se configura automáticamente para todos los usuarios.</div>
       </div>
       <div class="section-head"><div><h2>Conectores y fuentes</h2><p>API: estado real de conexión. Archivo: importación existente.</p></div><span class="chip">API + FILE IMPORT</span></div>
       <div class="integration-grid">
@@ -225,8 +226,9 @@
       </div></div>
       <div class="form-card"><h3>Privacidad y seguridad</h3><p>La publishable key Supabase se utiliza con políticas RLS. Las credenciales de anuncios, tiendas y analítica solo se custodiarán en el backend.</p><p>La app no enviará los archivos locales a la nube sin una acción explícita de importación/sincronización.</p></div>
     </section>
-    <footer><span>Growth OS · Growth Intelligence Platform</span><span>v1.7.0 · Cloud & API Foundation</span></footer>
+    <footer><span>Growth OS · Growth Intelligence Platform</span><span>v1.7.1 · Cloud & API Foundation</span></footer>
   </main>
 </div>
-<script src="src/app.js?v=1.7.0"></script>
+<script src="src/supabase-config.js?v=1.7.1"></script>
+<script src="src/app.js?v=1.7.1"></script>
 </body></html>
