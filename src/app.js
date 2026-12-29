@@ -196,6 +196,7 @@ function gosDerived(){
 function gosMetricCard(label,value,detail){return `<article class="intel-kpi"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(detail)}</small></article>`;}
 function gosInsight(kind,title,body){return `<article class="insight-item ${kind}"><b>${escapeHtml(title)}</b><p>${escapeHtml(body)}</p></article>`;}
 function gosRenderCampaigns(){
+ if(!$('intelCampaigns'))return;
  const nameIdx=gosColumn(['Campaign name','Nombre de campaña']);if(nameIdx<0){$('intelCampaigns').innerHTML='<p class="tiny-note">No se encontró una columna de nombre de campaña. Importa un CSV a nivel campaña o con Campaign name.</p>';return;}
  const ix=detectStandardColumns(),map=new Map();
  parsedRows.forEach(r=>{const name=String(r[nameIdx]||'Sin nombre').trim()||'Sin nombre';if(!map.has(name))map.set(name,{name,spend:0,purchases:0,value:0,rows:0});const c=map.get(name);c.spend+=ix.spend>=0?num(r[ix.spend]):0;c.purchases+=ix.purchases>=0?num(r[ix.purchases]):0;c.value+=ix.purchaseValue>=0?num(r[ix.purchaseValue]):0;c.rows++;});
@@ -454,6 +455,30 @@ $('cloudSignIn')?.addEventListener('click',()=>gosCloudAuth('signin'));
 $('cloudSignUp')?.addEventListener('click',()=>gosCloudAuth('signup'));
 $('cloudSignOut')?.addEventListener('click',gosCloudSignOut);
 $('createOrganization')?.addEventListener('click',gosCloudCreateOrganization);
+$('createStore')?.addEventListener('click',gosCloudCreateStore);
+
+async function gosCloudCreateStore() {
+  if (!gosSupabase) { gosCloudFeedback('Primero inicia sesión en Supabase.','error'); return; }
+  const orgId = $('cloudOrganization').value;
+  const name = $('newStoreName').value.trim();
+  if (!orgId || !name) { gosCloudFeedback('Selecciona un workspace e indica el nombre de la tienda.','error'); return; }
+  const payload = {
+    organization_id: orgId,
+    name,
+    platform: $('newStorePlatform').value,
+    domain: $('newStoreDomain').value.trim() || null,
+    market_code: $('newStoreMarket').value,
+    currency_code: $('newStoreCurrency').value,
+    timezone: $('settingTimezone')?.value || 'America/Bogota'
+  };
+  const {error} = await gosSupabase.from('stores').insert(payload);
+  if (error) { gosCloudFeedback('No se pudo registrar la tienda: '+error.message,'error'); return; }
+  $('newStoreName').value = '';
+  $('newStoreDomain').value = '';
+  await gosCloudLoadStores();
+  gosCloudFeedback('Tienda registrada correctamente.','success');
+}
+
 $('cloudOrganization')?.addEventListener('change',gosCloudLoadStores);
 $('refreshCloudData')?.addEventListener('click',gosCloudLoadWorkspace);
 if ($('supabaseUrl')) {
