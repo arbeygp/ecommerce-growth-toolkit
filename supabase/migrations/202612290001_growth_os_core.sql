@@ -254,3 +254,6 @@ grant select (id, organization_id, store_id, provider, display_name, status,
   external_account_id, scopes, token_expires_at, last_synced_at, last_error,
   created_at, updated_at) on public.integrations to authenticated;
 grant usage, select on sequence public.metric_facts_id_seq to authenticated;
+
+-- Store writes are granted to authenticated clients but restricted by owner/admin RLS policies.
+grant insert, update, delete on public.stores to authenticated;
