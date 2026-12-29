@@ -243,7 +243,7 @@ with (security_invoker = true)
 as
 select id, organization_id, store_id, provider, display_name, status,
        external_account_id, scopes, token_expires_at, last_synced_at,
-       last_error, config, created_at, updated_at
+       last_error, created_at, updated_at
 from public.integrations;
 
 grant select on public.organizations, public.organization_members, public.stores,
@@ -252,5 +252,5 @@ grant select on public.organizations, public.organization_members, public.stores
 
 grant select (id, organization_id, store_id, provider, display_name, status,
   external_account_id, scopes, token_expires_at, last_synced_at, last_error,
-  config, created_at, updated_at) on public.integrations to authenticated;
+  created_at, updated_at) on public.integrations to authenticated;
 grant usage, select on sequence public.metric_facts_id_seq to authenticated;
