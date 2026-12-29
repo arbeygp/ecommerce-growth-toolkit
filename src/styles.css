@@ -79,3 +79,19 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
 #intelEmpty{margin-bottom:14px}
 @media(max-width:1050px){.intel-main-grid{grid-template-columns:1fr}.intel-overview-strip{grid-template-columns:1fr 1fr}.intel-overview-strip>div:first-child{grid-column:span 2}}
 @media(max-width:680px){.main{padding:20px 13px}.intel-overview-strip{grid-template-columns:1fr}.intel-overview-strip>div:first-child{grid-column:auto}.intel-explorer-toolbar{grid-template-columns:1fr}.explorer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.intel-chart-row{grid-template-columns:95px 1fr 90px}.intel-chart-label{font-size:9px}.intel-chart-values{font-size:8px}.intel-secondary-grid{grid-template-columns:1fr}.intel-kpi{min-height:105px}}
+
+/* Growth OS v1.7 — Cloud workspace and Report Studio */
+.cloud-console{background:linear-gradient(145deg,#14283a,#111b2e);border:1px solid #31565a;border-radius:16px;padding:20px;margin:0 0 22px;box-shadow:0 14px 34px rgba(0,0,0,.12)}
+.cloud-console-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:16px}.cloud-console-head h3{font:700 17px Manrope;margin:5px 0}.cloud-console-head p{font-size:11px;color:var(--muted);margin:0;max-width:650px;line-height:1.5}
+.cloud-config-grid,.cloud-auth-grid,.cloud-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cloud-workspace-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cloud-config-grid label,.cloud-auth-grid label,.cloud-workspace-grid label{display:grid;gap:6px;color:#b8c4d9;font-size:11px;font-weight:600}
+.cloud-config-grid input,.cloud-auth-grid input,.cloud-workspace-grid input,.cloud-workspace-grid select{width:100%;min-width:0;background:#0b1426;color:#eef3ff;border:1px solid #30425f;border-radius:9px;padding:10px 11px;font:12px 'DM Sans'}
+.cloud-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}.cloud-actions .tiny-note{flex:1;min-width:220px}
+.cloud-auth-panel,.cloud-workspace-grid{border-top:1px solid rgba(120,150,185,.18);padding-top:12px;margin-top:12px}
+.cloud-connected{color:var(--mint)!important;border-color:#32705f!important;background:rgba(72,188,168,.08)}
+.report-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:15px}
+.report-period-card{background:linear-gradient(145deg,#141f35,#10192b);border:1px solid rgba(100,130,175,.2);border-radius:15px;padding:17px}
+.report-period-card h3{font:700 16px Manrope;margin:9px 0}.report-period-card p{font-size:11px;color:#aab8d2;line-height:1.55;min-height:68px}
+@media(max-width:900px){.report-period-grid{grid-template-columns:1fr}.cloud-workspace-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.cloud-console-head{display:block}.cloud-console-head .integration-state{display:inline-block;margin-top:10px}.cloud-config-grid,.cloud-auth-grid,.cloud-workspace-grid{grid-template-columns:1fr}.cloud-actions .btn{width:100%}}
