@@ -318,7 +318,7 @@ let gosSupabase = null;
 let gosCloudUser = null;
 let gosOrganizations = [];
 let gosStores = [];
-const GOS_APP_VERSION = '1.7.1';
+const GOS_APP_VERSION = '1.7.2';
 
 function gosCloudFeedback(message, kind='') {
   for (const id of ['cloudFeedback','accountAuthFeedback']) {
@@ -616,6 +616,11 @@ document.querySelectorAll('[data-provider]').forEach(button=>button.addEventList
 gosRenderAccountControls();
 gosCloudInit();
 
+$('goImport')?.addEventListener('click',()=>{
+  document.querySelector('[data-tab="meta"]')?.click();
+  $('csvFile')?.click();
+});
+
 /* Release checker: fetches version.json without cache and preserves auth/local data on refresh. */
 async function gosCheckForAppUpdates() {
   try {
@@ -638,3 +643,7 @@ async function gosCheckForAppUpdates() {
   }
 }
 gosCheckForAppUpdates();
+window.setInterval(gosCheckForAppUpdates, 5 * 60 * 1000);
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) gosCheckForAppUpdates();
+});
