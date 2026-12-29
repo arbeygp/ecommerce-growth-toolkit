@@ -174,6 +174,17 @@
             <label>Nueva organización<input id="newOrganizationName" type="text" placeholder="Nombre de empresa"></label>
           </div>
           <div class="cloud-actions"><button class="btn ghost" id="createOrganization">Crear organización</button><button class="btn ghost" id="refreshCloudData">Actualizar datos</button></div>
+          <div class="cloud-store-create">
+            <h4>Registrar tienda</h4>
+            <div class="cloud-store-create-grid">
+              <label>Nombre<input id="newStoreName" type="text" placeholder="Tienda principal"></label>
+              <label>Plataforma<select id="newStorePlatform"><option value="shopify">Shopify</option><option value="woocommerce">WooCommerce</option><option value="custom">Otra / personalizada</option></select></label>
+              <label>Dominio (opcional)<input id="newStoreDomain" type="text" placeholder="mitienda.com"></label>
+              <label>Mercado<select id="newStoreMarket"><option value="CO">Colombia</option><option value="US">Estados Unidos</option><option value="MX">México</option><option value="ES">España</option></select></label>
+              <label>Moneda<select id="newStoreCurrency"><option value="COP">COP</option><option value="USD">USD</option><option value="MXN">MXN</option><option value="EUR">EUR</option></select></label>
+            </div>
+            <button class="btn ghost" id="createStore">Guardar tienda</button>
+          </div>
         </div>
         <div id="cloudFeedback" class="csv-status" aria-live="polite">El modo local seguirá funcionando aunque Supabase no esté configurado.</div>
       </div>
