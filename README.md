@@ -162,3 +162,15 @@ Selecting a CSV reads and preserves every source column and row, and populates t
 - Adds Report Studio sections for weekly, monthly and annual executive reporting. Report generation remains staged until the normalized KPI store and integrations are deployed.
 - Provider OAuth/API sync is not yet implemented. Provider cards continue to offer local file import.
 - Configure Supabase URL + publishable key from Integrations. Never enter `service_role`, secret API keys or provider tokens in the browser.
+
+
+### Supabase deployment
+1. Create a Supabase project and copy its Project URL and publishable key into Growth OS → Integrations.
+2. Install the Supabase CLI and authenticate: `npm install -g supabase`, then `supabase login`.
+3. From the repository root, link the project: `supabase link --project-ref YOUR_PROJECT_REF`.
+4. Apply the database migration: `supabase db push`.
+5. Configure the server-only secret key for Edge Functions in Supabase project secrets. Never commit it or add it to the frontend.
+6. Deploy the functions: `supabase functions deploy health`, `supabase functions deploy create-organization`, and `supabase functions deploy ingest-batch`.
+7. In Supabase Auth, configure the allowed site URL and redirect URLs for the GitHub Pages domain. Enable email confirmation according to the desired account policy.
+
+The initial cloud foundation stores organizations, memberships, stores, integration metadata, ingestion batches, normalized metric facts, report runs and alerts. It does not yet implement provider OAuth, token encryption, automatic provider sync, raw-file upload to Storage, metric normalization from incoming files, or report rendering. These remain separate implementation phases.
