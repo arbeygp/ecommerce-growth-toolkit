@@ -1,114 +1,110 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dashboard de KPIs para e-commerce y Meta Ads: rentabilidad, embudo, campañas y métricas de adquisición.">
-  <title>E-commerce Growth OS | Analytics Dashboard</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
+  <title>Growth OS | E-commerce & Meta Ads Analytics</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">G</span><div><b>Growth OS</b><small>E-commerce Analytics</small></div></div>
-      <div class="side-label">WORKSPACE</div>
-      <button class="nav active" data-tab="overview">◫ <span>Resumen general</span></button>
-      <button class="nav" data-tab="meta">◎ <span>Meta Ads</span></button>
-      <button class="nav" data-tab="funnel">⌁ <span>Embudo de conversión</span></button>
-      <button class="nav" data-tab="profit">＄ <span>Rentabilidad</span></button>
-      <button class="nav" data-tab="campaigns">▤ <span>Campañas</span></button>
-      <div class="side-bottom"><span class="status-dot"></span> Modo manual · Sin conexión API</div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar CSV</button></div></header>
-      <section class="notice"><b>Datos de demostración / entrada manual</b><span>Introduce datos de tu tienda y Meta Ads. Las métricas se calculan localmente; todavía no hay conexión con Meta Marketing API ni plataformas de tienda.</span></section>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">G</span><div><b>Growth OS</b><small>E-commerce Analytics</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav active" data-tab="overview">◫ <span>Resumen general</span></button>
+    <button class="nav" data-tab="meta">◎ <span>Meta Ads</span></button>
+    <button class="nav" data-tab="funnel">⌁ <span>Embudo de conversión</span></button>
+    <button class="nav" data-tab="profit">＄ <span>Rentabilidad</span></button>
+    <button class="nav" data-tab="campaigns">▤ <span>Campañas</span></button>
+    <div class="side-bottom"><span class="status-dot"></span> CSV import · Local analytics</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button></div></header>
+    <section class="notice"><b>Importación CSV disponible</b><span>Sube un reporte exportado desde Meta Ads. Growth OS detecta columnas habituales, muestra una vista previa y permite revisar la correspondencia antes de importar. No se conecta a tu cuenta publicitaria.</span></section>
 
-      <section class="tab-panel active" id="overview">
-        <div class="section-head"><div><h2>Indicadores principales</h2><p>Vista ejecutiva del periodo analizado.</p></div><span class="period-pill">PERIODO DE ANÁLISIS</span></div>
-        <div class="grid kpi-grid">
-          <article class="kpi"><span>Ingresos</span><strong id="kRevenue">$0</strong><small>Ventas registradas</small></article>
-          <article class="kpi"><span>Inversión en anuncios</span><strong id="kSpend">$0</strong><small>Meta Ads</small></article>
-          <article class="kpi accent"><span>ROAS</span><strong id="kRoas">0.00x</strong><small>Ingresos atribuidos ÷ inversión</small></article>
-          <article class="kpi"><span>MER</span><strong id="kMer">0.00x</strong><small>Ingresos totales ÷ inversión</small></article>
-          <article class="kpi"><span>Pedidos</span><strong id="kOrders">0</strong><small>Órdenes completadas</small></article>
-          <article class="kpi"><span>Ticket promedio</span><strong id="kAov">$0</strong><small>Ingresos ÷ pedidos</small></article>
-          <article class="kpi"><span>CPA / costo por compra</span><strong id="kCpa">$0</strong><small>Inversión ÷ compras atribuidas</small></article>
-          <article class="kpi"><span>Conversión de tienda</span><strong id="kCvr">0.00%</strong><small>Pedidos ÷ sesiones</small></article>
-        </div>
-        <div class="grid two-col">
-          <article class="card"><div class="card-head"><div><h3>Salud del negocio</h3><p>Lectura rápida de eficiencia comercial.</p></div><span class="chip">LIVE CALC</span></div><div id="health" class="health-list"></div></article>
-          <article class="card"><div class="card-head"><div><h3>Embudo de ventas</h3><p>Volumen por etapa del recorrido.</p></div></div><div id="miniFunnel" class="funnel-bars"></div></article>
-        </div>
-      </section>
+    <section class="tab-panel active" id="overview">
+      <div class="section-head"><div><h2>Indicadores principales</h2><p>Vista ejecutiva del periodo analizado.</p></div><span class="period-pill" id="dataStatus">DATOS MANUALES / DEMO</span></div>
+      <div class="grid kpi-grid">
+        <article class="kpi"><span>Ingresos de tienda</span><strong id="kRevenue">$0</strong><small>Ventas registradas</small></article>
+        <article class="kpi"><span>Inversión en anuncios</span><strong id="kSpend">$0</strong><small>Meta Ads</small></article>
+        <article class="kpi accent"><span>ROAS Meta</span><strong id="kRoas">0.00x</strong><small>Valor atribuido ÷ inversión</small></article>
+        <article class="kpi"><span>MER</span><strong id="kMer">0.00x</strong><small>Ingresos tienda ÷ inversión</small></article>
+        <article class="kpi"><span>Pedidos tienda</span><strong id="kOrders">0</strong><small>Órdenes completadas</small></article>
+        <article class="kpi"><span>Ticket promedio</span><strong id="kAov">$0</strong><small>Ingresos ÷ pedidos</small></article>
+        <article class="kpi"><span>CPA Meta</span><strong id="kCpa">$0</strong><small>Inversión ÷ compras atribuidas</small></article>
+        <article class="kpi"><span>Conversión tienda</span><strong id="kCvr">0.00%</strong><small>Pedidos ÷ sesiones</small></article>
+      </div>
+      <div class="grid two-col">
+        <article class="card"><div class="card-head"><div><h3>Salud del negocio</h3><p>Lectura rápida de eficiencia comercial.</p></div><span class="chip">CALCULADO</span></div><div id="health" class="health-list"></div></article>
+        <article class="card"><div class="card-head"><div><h3>Embudo de ventas</h3><p>Volumen por etapa del recorrido.</p></div></div><div id="miniFunnel" class="funnel-bars"></div></article>
+      </div>
+    </section>
 
-      <section class="tab-panel" id="meta">
-        <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
-        <div class="form-card"><h3>Datos de Meta Ads</h3><p>Registra los valores del mismo periodo y cuenta publicitaria.</p>
-          <div class="form-grid">
-            <label>Inversión publicitaria<input id="spend" type="number" min="0" value="3000000"></label>
-            <label>Impresiones<input id="impressions" type="number" min="0" value="450000"></label>
-            <label>Alcance<input id="reach" type="number" min="0" value="180000"></label>
-            <label>Clics en enlace<input id="linkClicks" type="number" min="0" value="9000"></label>
-            <label>Visitas a landing page<input id="lpv" type="number" min="0" value="7200"></label>
-            <label>Compras atribuidas por Meta<input id="metaPurchases" type="number" min="0" value="75"></label>
-            <label>Valor de conversión atribuido<input id="metaRevenue" type="number" min="0" value="15000000"></label>
-            <label>Agregar al carrito<input id="addToCart" type="number" min="0" value="850"></label>
-            <label>Inicios de pago<input id="checkouts" type="number" min="0" value="310"></label>
-          </div>
+    <section class="tab-panel" id="meta">
+      <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
+      <div class="form-card import-card">
+        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Puedes importar campañas, conjuntos o anuncios, siempre que las filas correspondan al mismo periodo.</p></div><span class="chip">NUEVO · V1.1</span></div>
+        <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar archivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
+        <div id="csvStatus" class="csv-status" aria-live="polite">Admite separadores coma o punto y coma y encabezados comunes en español e inglés.</div>
+        <div id="csvMapping" class="mapping-grid" hidden></div>
+        <div id="csvPreviewWrap" class="table-wrap preview-wrap" hidden><h4>Vista previa (primeras filas)</h4><div id="csvPreview"></div></div>
+        <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Importar métricas seleccionadas</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
+        <p class="tiny-note">Nota: importa totales del archivo y reemplaza los campos de Meta Ads del formulario. No suma datos históricos ya cargados. Verifica moneda, periodo, nivel de reporte y ventana de atribución antes de importar.</p>
+      </div>
+      <div class="form-card"><h3>Datos de Meta Ads</h3><p>Los valores importados se pueden ajustar manualmente. Utiliza siempre el mismo periodo.</p>
+        <div class="form-grid">
+          <label>Inversión publicitaria<input id="spend" type="number" min="0" value="3000000"></label>
+          <label>Impresiones<input id="impressions" type="number" min="0" value="450000"></label>
+          <label>Alcance<input id="reach" type="number" min="0" value="180000"></label>
+          <label>Clics en enlace<input id="linkClicks" type="number" min="0" value="9000"></label>
+          <label>Visitas a landing page<input id="lpv" type="number" min="0" value="7200"></label>
+          <label>Compras atribuidas por Meta<input id="metaPurchases" type="number" min="0" value="75"></label>
+          <label>Valor de conversión atribuido<input id="metaRevenue" type="number" min="0" value="15000000"></label>
+          <label>Agregar al carrito<input id="addToCart" type="number" min="0" value="850"></label>
+          <label>Inicios de pago<input id="checkouts" type="number" min="0" value="310"></label>
         </div>
-        <div class="grid kpi-grid meta-kpis">
-          <article class="kpi"><span>CPM</span><strong id="mCpm">$0</strong><small>Costo por mil impresiones</small></article>
-          <article class="kpi"><span>CPC enlace</span><strong id="mCpc">$0</strong><small>Inversión ÷ clics enlace</small></article>
-          <article class="kpi"><span>CTR enlace</span><strong id="mCtr">0.00%</strong><small>Clics enlace ÷ impresiones</small></article>
-          <article class="kpi"><span>Frecuencia</span><strong id="mFreq">0.00</strong><small>Impresiones ÷ alcance</small></article>
-          <article class="kpi accent"><span>ROAS Meta</span><strong id="mRoas">0.00x</strong><small>Valor atribuido ÷ inversión</small></article>
-          <article class="kpi"><span>Costo por landing view</span><strong id="mCplpv">$0</strong><small>Inversión ÷ visitas landing</small></article>
-          <article class="kpi"><span>Costo por agregar al carrito</span><strong id="mCpaCart">$0</strong><small>Inversión ÷ add to cart</small></article>
-          <article class="kpi"><span>Costo por inicio de pago</span><strong id="mCpi">$0</strong><small>Inversión ÷ checkouts</small></article>
-        </div>
-      </section>
+      </div>
+      <div class="grid kpi-grid meta-kpis">
+        <article class="kpi"><span>CPM</span><strong id="mCpm">$0</strong><small>Costo por mil impresiones</small></article>
+        <article class="kpi"><span>CPC enlace</span><strong id="mCpc">$0</strong><small>Inversión ÷ clics enlace</small></article>
+        <article class="kpi"><span>CTR enlace</span><strong id="mCtr">0.00%</strong><small>Clics enlace ÷ impresiones</small></article>
+        <article class="kpi"><span>Frecuencia</span><strong id="mFreq">0.00</strong><small>Impresiones ÷ alcance</small></article>
+        <article class="kpi accent"><span>ROAS Meta</span><strong id="mRoas">0.00x</strong><small>Valor atribuido ÷ inversión</small></article>
+        <article class="kpi"><span>Costo por landing view</span><strong id="mCplpv">$0</strong><small>Inversión ÷ visitas landing</small></article>
+        <article class="kpi"><span>Costo por agregar al carrito</span><strong id="mCpaCart">$0</strong><small>Inversión ÷ add to cart</small></article>
+        <article class="kpi"><span>Costo por inicio de pago</span><strong id="mCpi">$0</strong><small>Inversión ÷ checkouts</small></article>
+      </div>
+    </section>
 
-      <section class="tab-panel" id="funnel">
-        <div class="section-head"><div><h2>Embudo de conversión</h2><p>Identifica en qué etapa se pierden oportunidades.</p></div></div>
-        <div class="grid two-col">
-          <article class="card"><h3>Volumen por etapa</h3><div id="fullFunnel" class="funnel-bars"></div></article>
-          <article class="card"><h3>Tasas entre etapas</h3><div id="funnelRates" class="rate-list"></div></article>
-        </div>
-        <div class="callout"><b>Lectura:</b> una caída fuerte entre clics y visitas puede indicar lentitud, errores de carga o clics de baja calidad. Una caída entre carrito y compra puede relacionarse con costos de envío, medios de pago, confianza o fricción del checkout.</div>
-      </section>
+    <section class="tab-panel" id="funnel">
+      <div class="section-head"><div><h2>Embudo de conversión</h2><p>Identifica en qué etapa se pierden oportunidades.</p></div></div>
+      <div class="grid two-col"><article class="card"><h3>Volumen por etapa</h3><div id="fullFunnel" class="funnel-bars"></div></article><article class="card"><h3>Tasas entre etapas</h3><div id="funnelRates" class="rate-list"></div></article></div>
+      <div class="callout"><b>Lectura:</b> una caída entre clics y visitas puede indicar lentitud o problemas de carga. Una caída entre carrito y compra puede relacionarse con envío, pagos, confianza o fricción del checkout.</div>
+    </section>
 
-      <section class="tab-panel" id="profit">
-        <div class="section-head"><div><h2>Rentabilidad y unit economics</h2><p>Ve más allá del ROAS: estima cuánto queda después de los costos.</p></div></div>
-        <div class="form-card"><h3>Datos comerciales y costos</h3><div class="form-grid">
-          <label>Ingresos totales de tienda<input id="revenue" type="number" min="0" value="15000000"></label>
-          <label>Pedidos completados<input id="orders" type="number" min="0" value="50"></label>
-          <label>Sesiones de tienda<input id="sessions" type="number" min="0" value="30000"></label>
-          <label>Costo de producto / mercancía<input id="cogs" type="number" min="0" value="6000000"></label>
-          <label>Envíos asumidos por la tienda<input id="shipping" type="number" min="0" value="350000"></label>
-          <label>Comisiones de pago / plataforma<input id="fees" type="number" min="0" value="300000"></label>
-          <label>Devoluciones y reembolsos<input id="refunds" type="number" min="0" value="150000"></label>
-          <label>Compras atribuidas (para CPA)<input id="purchases" type="number" min="0" value="75"></label>
-        </div></div>
-        <div class="grid kpi-grid">
-          <article class="kpi accent"><span>ROAS de equilibrio</span><strong id="pBreakEven">0.00x</strong><small>Inversión ÷ margen antes de ads</small></article>
-          <article class="kpi"><span>Margen bruto</span><strong id="pGross">0.00%</strong><small>(Ingresos − mercancía) ÷ ingresos</small></article>
-          <article class="kpi"><span>Margen contribución</span><strong id="pMargin">0.00%</strong><small>Después de costos variables</small></article>
-          <article class="kpi"><span>Contribución después de ads</span><strong id="pContribution">$0</strong><small>Antes de costos fijos e impuestos</small></article>
-          <article class="kpi"><span>POAS</span><strong id="pPoas">0.00x</strong><small>Contribución antes de ads ÷ inversión</small></article>
-          <article class="kpi"><span>Ingreso por sesión</span><strong id="pRps">$0</strong><small>Ingresos ÷ sesiones</small></article>
-        </div>
-        <p class="disclaimer">Estimación simplificada: no incluye nómina, arriendo, impuestos, costos financieros ni todos los costos variables. Confirma tus definiciones contables antes de tomar decisiones.</p>
-      </section>
+    <section class="tab-panel" id="profit">
+      <div class="section-head"><div><h2>Rentabilidad y unit economics</h2><p>Ve más allá del ROAS: estima cuánto queda después de los costos.</p></div></div>
+      <div class="form-card"><h3>Datos comerciales y costos</h3><div class="form-grid">
+        <label>Ingresos totales de tienda<input id="revenue" type="number" min="0" value="15000000"></label>
+        <label>Pedidos completados<input id="orders" type="number" min="0" value="50"></label>
+        <label>Sesiones de tienda<input id="sessions" type="number" min="0" value="30000"></label>
+        <label>Costo de producto / mercancía<input id="cogs" type="number" min="0" value="6000000"></label>
+        <label>Envíos asumidos por tienda<input id="shipping" type="number" min="0" value="350000"></label>
+        <label>Comisiones de pago / plataforma<input id="fees" type="number" min="0" value="300000"></label>
+        <label>Devoluciones y reembolsos<input id="refunds" type="number" min="0" value="150000"></label>
+        <label>Compras atribuidas (para CPA)<input id="purchases" type="number" min="0" value="75"></label>
+      </div></div>
+      <div class="grid kpi-grid"><article class="kpi accent"><span>ROAS de equilibrio</span><strong id="pBreakEven">0.00x</strong><small>1 ÷ margen antes de ads</small></article><article class="kpi"><span>Margen bruto</span><strong id="pGross">0.00%</strong><small>(Ingresos − mercancía) ÷ ingresos</small></article><article class="kpi"><span>Margen contribución</span><strong id="pMargin">0.00%</strong><small>Después de costos variables</small></article><article class="kpi"><span>Contribución después de ads</span><strong id="pContribution">$0</strong><small>Antes de costos fijos e impuestos</small></article><article class="kpi"><span>POAS</span><strong id="pPoas">0.00x</strong><small>Contribución antes de ads ÷ inversión</small></article><article class="kpi"><span>Ingreso por sesión</span><strong id="pRps">$0</strong><small>Ingresos ÷ sesiones</small></article></div>
+      <p class="disclaimer">Estimación simplificada: no incluye nómina, arriendo, impuestos, costos financieros ni todos los costos variables. Confirma tus definiciones contables antes de decidir.</p>
+    </section>
 
-      <section class="tab-panel" id="campaigns">
-        <div class="section-head"><div><h2>Comparador de campañas</h2><p>Registra campañas de Meta Ads y compara resultados.</p></div><button class="btn primary" id="addCampaign">+ Añadir campaña</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
-        <div class="callout">Puedes editar los valores directamente en la tabla. Los resultados son cálculos descriptivos; no atribuyen causalidad ni sustituyen la ventana de atribución configurada en Meta.</div>
-      </section>
-
-      <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>Versión 1.0 · Datos locales en tu navegador</span></footer>
-    </main>
-  </div>
-  <script src="src/app.js"></script>
-</body>
-</html>
+    <section class="tab-panel" id="campaigns">
+      <div class="section-head"><div><h2>Comparador de campañas</h2><p>Registra campañas y compara resultados.</p></div><button class="btn primary" id="addCampaign">+ Añadir campaña</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
+      <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
+    </section>
+    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.1 · CSV import · Cálculos locales</span></footer>
+  </main>
+</div>
+<script src="src/app.js"></script>
+</body></html>

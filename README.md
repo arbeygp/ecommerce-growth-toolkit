@@ -1,54 +1,56 @@
-# E-commerce Growth OS — KPI Toolkit
+# Growth OS — E-commerce & Meta Ads KPI Toolkit
 
-An open-source, browser-based dashboard for e-commerce performance and Meta Ads analysis. Built for small businesses, marketers and e-commerce operators who need to connect media metrics with store economics.
+Growth OS is an open-source, browser-based dashboard for e-commerce teams and digital marketers. It connects Meta Ads delivery and acquisition metrics with store conversion and simplified profitability calculations.
 
-## Current features
+## v1.1 features
 
-### Store performance
-- Revenue, orders, average order value (AOV)
-- Store conversion rate and revenue per session
-- Marketing efficiency ratio (MER)
-- Cost per acquisition (CPA)
+- Store KPIs: revenue, orders, AOV, conversion rate, MER, revenue per session.
+- Meta Ads: spend, impressions, reach, frequency, CPM, link CPC, link CTR, landing page views, cost per LPV, add-to-cart, checkout, purchases, purchase value and ROAS.
+- CSV import: delimiter detection (comma, semicolon, tab), quoted-field parsing, common English/Spanish header detection, editable column mapping, preview and aggregation across rows.
+- Funnel: impression-to-purchase volume and stage conversion rates.
+- Profitability: gross margin, contribution margin, break-even ROAS, POAS and contribution after ads.
+- Campaign comparison: manually add/edit/remove campaign rows.
+- CSV export of dashboard input values and headline calculations.
 
-### Meta Ads metrics
-- Spend, impressions, reach and frequency
-- CPM, link CPC and link CTR
-- Landing page views and cost per landing page view
-- Add-to-cart and checkout costs
-- Meta-attributed purchases, conversion value and ROAS
+## Importing a Meta Ads CSV
 
-### Funnel diagnostics
-- Impressions → link clicks → landing page views → add to cart → checkout → purchase
-- Stage-to-stage conversion rates
+1. In Ads Manager, export a report as CSV.
+2. Keep the report at one consistent level (campaign, ad set or ad) and one date range.
+3. Open the **Meta Ads** section in Growth OS and select the CSV.
+4. Review the automatically detected column mappings. Adjust any incorrect mapping.
+5. Import the metrics. The values are aggregated across all non-empty data rows and replace the Meta Ads input fields.
+6. Check currency, date range, attribution settings and totals before interpreting results.
 
-### Profitability
-- Gross margin and contribution margin
-- Break-even ROAS
-- Contribution after advertising
-- POAS (pre-ad contribution divided by ad spend)
+### Supported common column names
 
-### Campaign comparison
-- Add, edit and remove campaigns
-- Compare spend, purchases, revenue, CPA and ROAS
-- Export KPI inputs and calculated headline metrics to CSV
+The importer recognizes common English and Spanish variants for spend, impressions, reach, link clicks, landing page views, purchases, purchase conversion value, adds to cart and initiated checkouts. If a column is not detected, use the mapping dropdowns.
 
-## Run
-Open `index.html` in a modern browser. No build step, server, account or API key is required.
+## Run locally or publish
 
-## Important data notes
-This version uses manual inputs and illustrative demo values. It does not connect to Meta Marketing API, Shopify, WooCommerce, GA4 or any live data source. Meta-attributed revenue and store revenue are separate inputs because attribution windows and reporting definitions can differ.
+Open `index.html` in a modern browser. No build tools, backend, account, API token or external service is required. GitHub Pages can host the static site.
 
-Profitability is a simplified estimate. It excludes fixed overhead, taxes, financing costs and any variable costs not entered by the user.
+## Data and calculation caveats
+
+- The app does not connect to Meta or retrieve live account data. CSV files are read locally in the browser.
+- CSV rows are summed. Do not import a report that contains both summary/total rows and detail rows, or metrics may be double-counted.
+- Export only one reporting level at a time (campaign OR ad set OR ad) and one date range.
+- Meta-attributed revenue and store revenue are separate metrics. They may differ due to attribution windows, modeled conversions, tracking and reporting definitions.
+- Currency is currently displayed as COP. If the CSV is in another currency, convert it consistently before comparing with store inputs.
+- Profitability is an estimate and excludes fixed overhead, taxes, financing and any variable costs not entered.
+- A zero denominator displays zero; verify source data before using the result for decisions.
 
 ## Roadmap
-1. Import campaign reports from Meta Ads CSV exports.
-2. Add date ranges and saved reporting periods.
-3. Add product-level profitability and cohort / repeat-purchase metrics.
-4. Add integrations with Meta Marketing API and store platforms, with explicit user authorization.
-5. Add alerts, benchmarks and AI-assisted interpretation with transparent formulas.
+
+- Group imported rows automatically by campaign and show campaign-level KPIs.
+- Support configurable currency and date ranges.
+- Add CSV import profiles for Shopify, WooCommerce and GA4.
+- Add product-level margin, new vs returning customers and cohort analysis.
+- Explore authorized Meta Marketing API integration.
 
 ## Contributing
-Bug reports, feature requests, translations and pull requests are welcome.
+
+Issues, translations, bug reports and pull requests are welcome.
 
 ## License
+
 MIT.
