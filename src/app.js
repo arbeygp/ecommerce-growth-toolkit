@@ -34,32 +34,84 @@ $('campaignRows').addEventListener('click',e=>{if(e.target.dataset.del!==undefin
 $('addCampaign').addEventListener('click',()=>{campaigns.push({name:'Nueva campaña',spend:0,purchases:0,revenue:0});renderCampaigns();});
 $('exportCsv').addEventListener('click',()=>{const d=get(),rows=[['metric','value'],...Object.entries(d),['meta_roas',div(d.metaRevenue,d.spend)],['mer',div(d.revenue,d.spend)],['store_conversion_rate',div(d.orders,d.sessions)],['aov',div(d.revenue,d.orders)],['meta_cpa',div(d.spend,d.metaPurchases)],['contribution_after_ads',d.revenue-d.cogs-d.shipping-d.fees-d.refunds-d.spend]];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='growth-os-kpi-report.csv';a.click();URL.revokeObjectURL(a.href);});
 
-// CSV import: delimiter detection, quoted-field parser, header aliases and user-adjustable mapping.
-let parsedRows=[], headers=[], mapping={};
+// Universal CSV import: preserve every source column and expose a dynamic metric catalog.
+let parsedRows=[], headers=[], sourceFileName='';
 const fieldDefs=[
- ['spend','Inversión',['amount spent','amount spent (cop)','amount spent (usd)','spend','spent','gasto','importe gastado','importe','inversión','inversion']],
- ['impressions','Impresiones',['impressions','impresiones']],
- ['reach','Alcance',['reach','alcance']],
- ['linkClicks','Clics en enlace',['link clicks','inline link clicks','clics en el enlace','clics en enlace','clics en el link','link click']],
- ['lpv','Visitas landing',['landing page views','website landing page views','visitas a la página de destino','visitas a pagina de destino','vistas de la página de destino','vistas pagina destino']],
- ['metaPurchases','Compras',['website purchases','purchases','purchase','compras','compras en el sitio web','conversiones de compra']],
- ['metaRevenue','Valor compras',['website purchase conversion value','purchase conversion value','purchases conversion value','valor de conversión de compras','valor de conversion de compras','valor de conversión de compra','valor de conversion de compra']],
- ['addToCart','Añadir carrito',['adds to cart','add to cart','website adds to cart','agregados al carrito','añadidos al carrito','adiciones al carrito']],
- ['checkouts','Inicios pago',['checkouts initiated','initiated checkouts','website checkouts initiated','pagos iniciados','inicios de pago','iniciaron el pago']]
+ ['spend','spend','Amount spent (COP)'],
+ ['impressions','impressions','Impressions'],
+ ['reach','reach','Reach'],
+ ['linkClicks','outboundClicks','Outbound clicks'],
+ ['lpv','landingPageViews','Landing page views'],
+ ['metaPurchases','purchases','Purchases / Results'],
+ ['metaRevenue','purchaseValue','Purchases conversion value'],
+ ['addToCart','addToCart','Adds to cart'],
+ ['checkouts','checkouts','Checkouts initiated']
+];
+const categoryRules=[
+ ['Entrega y presupuesto',/spend|amount spent|budget|delivery|impressions|reach|frequency|cpm|meta accounts reached/],
+ ['Compras y rentabilidad',/purchase|purchases|roas|conversion value|cost per result|result indicator|results/],
+ ['Checkout y carrito',/checkout|cart|carrito|pagos iniciados/],
+ ['Contenido y landing',/content|landing page|view|visita|visualiz/],
+ ['Clics y tráfico',/click|ctr|cpc|traffic/],
+ ['Video',/video|play|thruplay|reprodu/],
+ ['Mensajería',/messag|conversation|mensaje|conversacion/],
+ ['Configuración y fechas',/reporting|campaign name|ad set|ad name|date|attribution|status|indicator/]
 ];
 function norm(s){return String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_-]/g,' ').replace(/\s+/g,' ').trim();}
-function detectDelimiter(line){const counts=[ [',',(line.match(/,/g)||[]).length],[';',(line.match(/;/g)||[]).length],['\t',(line.match(/\t/g)||[]).length] ];counts.sort((a,b)=>b[1]-a[1]);return counts[0][1]?counts[0][0]:',';}
-function parseCSV(text){const first=text.split(/\r?\n/).find(x=>x.trim())||'';const delimiter=detectDelimiter(first);const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell);cell='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell='';}else cell+=ch;}row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows;}
-function num(v){let s=String(v??'').trim().replace(/[^\d,.\-]/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}else if(s.includes(',')){const parts=s.split(',');s=parts.length===2&&parts[1].length<=2?s.replace(',','.'):s.replace(/,/g,'');}else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');else if(s.includes('.')&&s.split('.')[1].length===3)s=s.replace('.','');const n=Number(s);return Number.isFinite(n)?n:0;}
-function buildMapping(){mapping={};fieldDefs.forEach(([key,label,aliases])=>{const found=headers.findIndex(h=>aliases.some(a=>norm(h)===norm(a))||aliases.some(a=>norm(h).includes(norm(a))&&norm(a).length>5));mapping[key]=found>=0?String(found):'';});const box=$('csvMapping');box.innerHTML=fieldDefs.map(([key,label])=>`<label>${label}<select data-map="${key}"><option value="">No importar</option>${headers.map((h,i)=>`<option value="${i}" ${mapping[key]===String(i)?'selected':''}>${h||`Columna ${i+1}`}</option>`).join('')}</select></label>`).join('');box.hidden=false;box.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{mapping[s.dataset.map]=s.value;}));}
-function showPreview(){const sample=parsedRows.slice(0,5);$('csvPreview').innerHTML=`<table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${sample.map(r=>`<tr>${headers.map((_,i)=>`<td>${escapeHtml(r[i]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;$('csvPreviewWrap').hidden=false;}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('csvFile').addEventListener('change',async e=>{const file=e.target.files[0];resetCsv(false);if(!file)return;$('fileName').textContent=file.name;try{const text=await file.text();const rows=parseCSV(text);if(rows.length<2)throw new Error('El archivo no contiene encabezados y filas de datos suficientes.');headers=rows[0].map(x=>x.trim());parsedRows=rows.slice(1).filter(r=>r.some(x=>String(x).trim()!==''));buildMapping();showPreview();renderReport();$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Archivo leído: ${parsedRows.length} filas y ${headers.length} columnas. Revisa las correspondencias detectadas antes de importar.`;$('importCsv').disabled=false;$('clearCsv').disabled=false;}catch(err){$('csvStatus').className='csv-status error';$('csvStatus').textContent=err.message;$('importCsv').disabled=true;}});
-function resetCsv(clearFile=true){parsedRows=[];headers=[];mapping={};$('csvMapping').hidden=true;$('csvPreviewWrap').hidden=true;$('csvMapping').innerHTML='';$('csvPreview').innerHTML='';$('reportSummary').innerHTML='';$('reportGroups').innerHTML='';$('fullReportTable').innerHTML='<p class="tiny-note">Importa un CSV para consultar todas las métricas y registros.</p>';$('reportCount').textContent='Sin archivo importado';$('importCsv').disabled=true;$('clearCsv').disabled=true;$('csvStatus').className='csv-status';$('csvStatus').textContent='Admite separadores coma o punto y coma y encabezados comunes en español e inglés.';if(clearFile){$('csvFile').value='';$('fileName').textContent='Ningún archivo seleccionado';}}
+function detectDelimiter(text){const line=(text.split(/\r?\n/).find(x=>x.trim())||'');let quoted=false,counts={',':0,';':0,'\t':0};for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"')i++;else quoted=!quoted;}else if(!quoted&&c in counts)counts[c]++;}return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][1]?Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0]:',';}
+function parseCSV(text){text=String(text||'').replace(/^\uFEFF/,'');const delimiter=detectDelimiter(text);const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell);cell='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell='';}else cell+=ch;}row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows;}
+function num(v){let s=String(v??'').trim().replace(/\s/g,'').replace(/[^\d,.-]/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}else if(s.includes(',')){const parts=s.split(',');s=parts.length===2&&parts[1].length<=2?s.replace(',','.'):s.replace(/,/g,'');}else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');else if(s.includes('.')&&s.split('.')[1].length===3)s=s.replace('.','');const n=Number(s);return Number.isFinite(n)?n:0;}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function findHeader(patterns){for(const p of patterns){const i=headers.findIndex(h=>norm(h)===norm(p));if(i>=0)return i;}for(const p of patterns){const i=headers.findIndex(h=>norm(h).includes(norm(p)));if(i>=0)return i;}return -1;}
+function findExactHeader(names){const wanted=names.map(norm);return headers.findIndex(h=>wanted.includes(norm(h)));}
+function detectStandardColumns(){
+ const exact={
+  spend:['Amount spent (COP)','Amount spent','Importe gastado','Gasto'],
+  impressions:['Impressions','Impresiones'],reach:['Reach','Alcance'],
+  outboundClicks:['Outbound clicks','Clics salientes'],
+  uniqueLinkClicks:['Unique link clicks','Clics únicos en el enlace'],
+  landingPageViews:['Landing page views','Visitas a la página de destino'],
+  purchaseValue:['Purchases conversion value','Purchase conversion value','Valor de conversión de compras'],
+  addToCart:['Adds to cart','Add to cart','Agregados al carrito'],
+  checkouts:['Checkouts initiated','Inicios de pago'],
+  results:['Results','Resultados'],resultIndicator:['Result indicator','Indicador de resultado'],
+  purchaseCount:['Website purchases','Purchases','Compras']
+ };
+ const found={};Object.entries(exact).forEach(([k,a])=>found[k]=k==='purchaseCount'?findExactHeader(a):findHeader(a));
+ // Meta exports often put purchase count in Results and identify its event in Result indicator.
+ let purchaseCount=found.purchaseCount;
+ if(purchaseCount<0&&found.results>=0){const indicator=found.resultIndicator;const purchaseRows=indicator>=0&&parsedRows.some(r=>/purchase|compra/i.test(String(r[indicator]||'')));if(purchaseRows)purchaseCount=found.results;}
+ return {...found,purchases:purchaseCount};
+}
+function autoImportMetrics(){
+ const ix=detectStandardColumns();const sum=idx=>idx<0?null:parsedRows.reduce((a,r)=>a+num(r[idx]),0);
+ const set=(id,value)=>{if(value!==null&&$(id))$(id).value=Math.round(value*100)/100;};
+ set('spend',sum(ix.spend));set('impressions',sum(ix.impressions));set('reach',sum(ix.reach));set('linkClicks',sum(ix.outboundClicks>=0?ix.outboundClicks:ix.uniqueLinkClicks));set('lpv',sum(ix.landingPageViews));set('metaRevenue',sum(ix.purchaseValue));set('addToCart',sum(ix.addToCart));set('checkouts',sum(ix.checkouts));
+ if(ix.purchases>=0){const purchases=sum(ix.purchases);set('metaPurchases',purchases);set('purchases',purchases);}
+ const used=Object.entries(ix).filter(([k,v])=>v>=0).length;
+ $('dataStatus').textContent='MÉTRICAS IMPORTADAS DESDE CSV';render();return {used,total:headers.length,ix};
+}
+function classifyHeader(h){const n=norm(h);for(const [name,re] of categoryRules)if(re.test(n))return name;return 'Otras métricas';}
+function isRateOrUnitCost(h){const n=norm(h);return /%|rate|ctr|cpc|cpm|roas|cost per|frequency|average|time|ratio|porcentaje|tasa|costo por|coste por/.test(n);}
+function isTextColumn(h){const n=norm(h);return /name|delivery|type|indicator|setting|starts|ends|created|edited|status|campaign|ad set|ad name|fecha|nombre|estado/.test(n);}
+function formatMetric(h,v){if(!Number.isFinite(v))return String(v);const n=norm(h);if(/%|rate|ctr|porcentaje|tasa/.test(n))return `${v.toLocaleString('es-CO',{maximumFractionDigits:2})}%`;
+ if(/amount spent|conversion value|cost per|budget|gasto|importe/.test(n))return currency(v);if(/roas/.test(n))return `${v.toFixed(2)}x`;return v.toLocaleString('es-CO',{maximumFractionDigits:2});}
+function aggregateColumn(h,idx){const vals=parsedRows.map(r=>String(r[idx]??'').trim()).filter(v=>v!=='');if(!vals.length)return '—';if(isTextColumn(h)){const uniq=[...new Set(vals)];return uniq.length===1?uniq[0]:`${uniq.length} valores distintos`;}
+ const ns=vals.map(num), total=ns.reduce((a,b)=>a+b,0), avg=total/ns.length;
+ // Rate, ratio and unit-cost metrics are not additive. Show their row-level mean, clearly labelled.
+ return isRateOrUnitCost(h)?`${formatMetric(h,avg)} · promedio de ${ns.length} filas`:`${formatMetric(h,total)} · total de ${ns.length} filas`;
+}
+function buildMetricCatalog(){
+ const query=norm($('metricSearch')?.value||''),filter=$('metricCategory')?.value||'all';
+ const items=headers.map((h,i)=>({h,i,cat:classifyHeader(h)})).filter(x=>(filter==='all'||x.cat===filter)&&(!query||norm(x.h).includes(query)));
+ $('metricCatalogCount').textContent=`${items.length} de ${headers.length} columnas`;
+ $('metricCatalog').innerHTML=items.map(({h,i,cat})=>`<article class="metric-catalog-item"><span class="metric-cat">${escapeHtml(cat)}</span><b title="${escapeHtml(h)}">${escapeHtml(h)}</b><strong>${escapeHtml(aggregateColumn(h,i))}</strong><small>${isTextColumn(h)?'Campo descriptivo / dimensión':isRateOrUnitCost(h)?'Promedio por fila; no se suma':'Total de valores de filas'}</small></article>`).join('')||'<p class="tiny-note">No hay métricas que coincidan con la búsqueda.</p>';
+}
+function showPreview(){const sample=parsedRows.slice(0,4);$('csvPreview').innerHTML=`<table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${sample.map(r=>`<tr>${headers.map((_,i)=>`<td>${escapeHtml(r[i]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;$('csvPreviewWrap').hidden=false;}
+$('csvFile').addEventListener('change',async e=>{const file=e.target.files[0];resetCsv(false);if(!file)return;sourceFileName=file.name;$('fileName').textContent=file.name;try{const text=await file.text();const rows=parseCSV(text);if(rows.length<2)throw new Error('El archivo no contiene encabezados y filas de datos suficientes.');headers=rows[0].map((x,i)=>String(x).trim()||`Columna ${i+1}`);parsedRows=rows.slice(1).filter(r=>r.some(x=>String(x).trim()!=='' )).map(r=>headers.map((_,i)=>r[i]??''));showPreview();renderReport();buildMetricCatalog();const detected=detectStandardColumns();const detectedCount=Object.values(detected).filter(v=>v>=0).length;$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Archivo leído: ${parsedRows.length} filas y ${headers.length} columnas. Se conservarán todas las columnas; ${detectedCount} campos estándar detectados para alimentar los KPIs.`;$('importCsv').disabled=false;$('clearCsv').disabled=false;}catch(err){$('csvStatus').className='csv-status error';$('csvStatus').textContent=err.message;$('importCsv').disabled=true;}});
+function resetCsv(clearFile=true){parsedRows=[];headers=[];sourceFileName='';$('csvPreviewWrap').hidden=true;$('csvPreview').innerHTML='';$('reportSummary').innerHTML='';$('reportGroups').innerHTML='';$('metricCatalog').innerHTML='';$('metricCatalogCount').textContent='Sin archivo importado';$('fullReportTable').innerHTML='<p class="tiny-note">Importa un CSV para consultar todas las métricas y registros.</p>';$('reportCount').textContent='Sin archivo importado';$('importCsv').disabled=true;$('clearCsv').disabled=true;$('csvStatus').className='csv-status';$('csvStatus').textContent='Todas las columnas del CSV se conservarán, incluso si no alimentan un KPI estándar.';if(clearFile){$('csvFile').value='';$('fileName').textContent='Ningún archivo seleccionado';}}
 $('clearCsv').addEventListener('click',()=>resetCsv(true));
-$('importCsv').addEventListener('click',()=>{if(!parsedRows.length)return;const totals={};fieldDefs.forEach(([key])=>{const col=mapping[key];if(col!==undefined&&col!==''){totals[key]=parsedRows.reduce((sum,row)=>sum+num(row[Number(col)]),0);}});const imported=Object.keys(totals).filter(k=>k in demoFields);if(!imported.length){$('csvStatus').className='csv-status error';$('csvStatus').textContent='No hay columnas asignadas. Selecciona al menos una correspondencia válida.';return;}imported.forEach(k=>$(k).value=Math.round(totals[k]*100)/100);if('metaPurchases'in totals)$('purchases').value=Math.round(totals.metaPurchases);$('dataStatus').textContent='MÉTRICAS IMPORTADAS DESDE CSV';render();$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Importación completada: ${imported.length} métricas actualizadas a partir de ${parsedRows.length} filas. Revisa los valores y la moneda antes de usarlos.`;});
-const demoFields={spend:1,impressions:1,reach:1,linkClicks:1,lpv:1,metaPurchases:1,metaRevenue:1,addToCart:1,checkouts:1};
-
+$('importCsv').addEventListener('click',()=>{if(!parsedRows.length)return;const result=autoImportMetrics();$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Importación completa: ${headers.length} de ${headers.length} columnas conservadas y ${result.used} campos estándar detectados. El catálogo muestra todas las métricas; las columnas no estándar siguen disponibles en el explorador.`;});
 const reportGroups=[
  {title:'Entrega y presupuesto',fields:['Campaign delivery','Ad set budget','Ad set budget type','Amount spent (COP)','Reach','Impressions','Frequency','CPM (cost per 1,000 impressions) (COP)','Cost per 1,000 Meta Accounts reached (COP)']},
  {title:'Compras y rentabilidad publicitaria',fields:['Purchases conversion value','Purchase ROAS (return on ad spend)','Results','Result indicator','Cost per results','Purchases rate per landing page views','Average purchases conversion value [Incremental attribution all conversions]','% De Compras']},
@@ -72,22 +124,17 @@ const reportGroups=[
 ];
 function renderReport(){
  if(!parsedRows.length)return;
- const spendIdx=headers.indexOf('Amount spent (COP)'), valueIdx=headers.indexOf('Purchases conversion value'), nameIdx=headers.indexOf('Campaign name');
- const getNum=(row,idx)=>idx<0?0:num(row[idx]);
- const spendTotal=parsedRows.reduce((s,r)=>s+getNum(r,spendIdx),0);
- const valueTotal=parsedRows.reduce((s,r)=>s+getNum(r,valueIdx),0);
- const withSpend=parsedRows.filter(r=>getNum(r,spendIdx)>0).length;
- $('reportSummary').innerHTML=[['Registros CSV',parsedRows.length],['Registros con gasto',withSpend],['Inversión total',currency(spendTotal)],['Valor de compras',currency(valueTotal)]].map(x=>`<div class="report-stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
- $('reportGroups').innerHTML=reportGroups.map(g=>`<div class="metric-group"><h4>${g.title}</h4><p>${g.fields.filter(f=>headers.includes(f)).map(f=>`<b>${escapeHtml(f)}</b>`).join(' · ')||'Sin columnas en este archivo'}</p></div>`).join('');
- const query=norm($('reportSearch').value), status=$('reportStatus').value;
- const visible=parsedRows.map((r,i)=>({r,i})).filter(({r})=>{
-  const spend=getNum(r,spendIdx),name=nameIdx>=0?String(r[nameIdx]||''):'';
-  return (!query||norm(name).includes(query))&&(status==='all'||(status==='spend'&&spend>0)||(status==='zero'&&spend===0)||(status==='inactive'&&/inactive|not_delivering/i.test(String(r[headers.indexOf('Campaign delivery')]||''))));
- });
- $('reportCount').textContent=`Mostrando ${visible.length} de ${parsedRows.length} registros · ${headers.length} columnas`;
+ const spendIdx=findHeader(['Amount spent (COP)','Amount spent','Importe gastado']);const valueIdx=findHeader(['Purchases conversion value','Purchase conversion value']);const nameIdx=findHeader(['Campaign name','Nombre de campaña']);
+ const getNum=(row,idx)=>idx<0?0:num(row[idx]);const spendTotal=parsedRows.reduce((s,r)=>s+getNum(r,spendIdx),0);const valueTotal=parsedRows.reduce((s,r)=>s+getNum(r,valueIdx),0);const withSpend=parsedRows.filter(r=>getNum(r,spendIdx)>0).length;
+ $('reportSummary').innerHTML=[['Filas importadas',parsedRows.length],['Columnas conservadas',headers.length],['Filas con gasto',withSpend],['Inversión total',currency(spendTotal)],['Valor de compras',currency(valueTotal)]].map(x=>`<div class="report-stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('reportGroups').innerHTML=[...new Set(headers.map(classifyHeader))].map(g=>`<div class="metric-group"><h4>${escapeHtml(g)}</h4><p>${headers.filter(h=>classifyHeader(h)===g).map(h=>`<b>${escapeHtml(h)}</b>`).join(' · ')}</p></div>`).join('');
+ const query=norm($('reportSearch').value),status=$('reportStatus').value;const deliveryIdx=findHeader(['Campaign delivery','Delivery']);
+ const visible=parsedRows.map((r,i)=>({r,i})).filter(({r})=>{const spend=getNum(r,spendIdx),name=nameIdx>=0?String(r[nameIdx]||''):'';return(!query||norm(name).includes(query))&&(status==='all'||(status==='spend'&&spend>0)||(status==='zero'&&spend===0)||(status==='inactive'&&/inactive|not_delivering/i.test(String(r[deliveryIdx]||''))));});
+ $('reportCount').textContent=`Mostrando ${visible.length} de ${parsedRows.length} filas · ${headers.length} columnas originales`;
  $('fullReportTable').innerHTML=`<table><thead><tr>${headers.map(h=>`<th title="${escapeHtml(h)}">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${visible.map(({r})=>`<tr>${headers.map((h,i)=>`<td title="${escapeHtml(r[i]??'')}">${escapeHtml(r[i]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ buildMetricCatalog();
 }
-$('reportSearch').addEventListener('input',renderReport);
-$('reportStatus').addEventListener('change',renderReport);
+$('reportSearch').addEventListener('input',renderReport);$('reportStatus').addEventListener('change',renderReport);
+$('metricSearch').addEventListener('input',buildMetricCatalog);$('metricCategory').addEventListener('change',buildMetricCatalog);
 
 render();renderCampaigns();

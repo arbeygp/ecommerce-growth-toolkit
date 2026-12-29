@@ -2,12 +2,21 @@
 
 Growth OS is an open-source, browser-based dashboard for e-commerce teams and digital marketers. It connects Meta Ads delivery and acquisition metrics with store conversion and simplified profitability calculations.
 
+## v1.3 features
+
+- Universal CSV import: preserves every source column and every non-empty record, including columns not recognized as standard KPIs.
+- Dynamic metric catalog: automatically categorizes all imported columns, calculates totals for volume/value fields and row-level averages for rates, ratios and unit-cost fields.
+- Automatic standard KPI detection: maps spend, impressions, reach, outbound clicks, landing page views, purchase value, add-to-cart, checkout and purchase count when the source provides a reliable field.
+- Meta Ads exports that use `Results` plus `Result indicator` are supported for purchase counts when the result indicator identifies purchases.
+- Full raw-data explorer with every original column, campaign search and filters for spend / inactive status.
+- CSV parser supports comma, semicolon and tab delimiters, quoted values, escaped quotes and UTF-8 BOM.
+- Search and category filters across the dynamic metric catalog.
+
 ## v1.2 features
 
-- Full 52-column Meta Ads report explorer: displays all source columns and imported records.
-- Report summary: record count, rows with spend, total spend and purchase conversion value.
+- Full Meta Ads report explorer and summary.
 - Search campaign names and filter records by spend / inactive status.
-- Metric catalog grouped into delivery, purchases, checkout/cart, content/landing, clicks, video, messaging and configuration.
+- Metric groups for delivery, purchases, checkout/cart, content/landing, clicks, video, messaging and configuration.
 
 ## v1.1 features
 
@@ -24,13 +33,13 @@ Growth OS is an open-source, browser-based dashboard for e-commerce teams and di
 1. In Ads Manager, export a report as CSV.
 2. Keep the report at one consistent level (campaign, ad set or ad) and one date range.
 3. Open the **Meta Ads** section in Growth OS and select the CSV.
-4. Review the automatically detected column mappings. Adjust any incorrect mapping.
-5. Import the metrics. The values are aggregated across all non-empty data rows and replace the Meta Ads input fields.
-6. Check currency, date range, attribution settings and totals before interpreting results.
+4. Review the file summary and preview. Every source column remains available in the raw-data explorer and dynamic metric catalog.
+5. Select **Importar todas las métricas**. Recognized standard fields update the headline KPI inputs; unrecognized fields remain available in the catalog and full table.
+6. Check currency, date range, attribution settings and aggregation assumptions before interpreting results.
 
-### Supported common column names
+### Standard KPI mapping
 
-The importer recognizes common English and Spanish variants for spend, impressions, reach, link clicks, landing page views, purchases, purchase conversion value, adds to cart and initiated checkouts. If a column is not detected, use the mapping dropdowns.
+The importer recognizes common English and Spanish variants for spend, impressions, reach, outbound clicks, landing page views, purchase count, purchase conversion value, adds to cart and initiated checkouts. All other fields are still retained and displayed; they are not discarded just because they do not map to a headline KPI.
 
 ## Run locally or publish
 
@@ -39,7 +48,9 @@ Open `index.html` in a modern browser. No build tools, backend, account, API tok
 ## Data and calculation caveats
 
 - The app does not connect to Meta or retrieve live account data. CSV files are read locally in the browser.
-- CSV rows are summed. Do not import a report that contains both summary/total rows and detail rows, or metrics may be double-counted.
+- Additive metrics are summed across rows. Rate, ratio, frequency, ROAS and unit-cost fields are shown as row-level averages in the metric catalog rather than being summed. This average is descriptive, not necessarily the mathematically correct weighted account-level rate.
+- Reach can overlap between campaigns/ad sets and may be double-counted when rows are summed. Treat it as a row-sum indicator, not deduplicated account reach.
+- Do not import a report that contains both summary/total rows and detail rows, or additive metrics may be double-counted.
 - Export only one reporting level at a time (campaign OR ad set OR ad) and one date range.
 - Meta-attributed revenue and store revenue are separate metrics. They may differ due to attribution windows, modeled conversions, tracking and reporting definitions.
 - Currency is currently displayed as COP. If the CSV is in another currency, convert it consistently before comparing with store inputs.
@@ -48,7 +59,7 @@ Open `index.html` in a modern browser. No build tools, backend, account, API tok
 
 ## Roadmap
 
-- Group imported rows automatically by campaign and show campaign-level KPIs.
+- Group imported rows automatically by campaign and show campaign-level KPIs with weighted rates where source data supports them.
 - Support configurable currency and date ranges.
 - Add CSV import profiles for Shopify, WooCommerce and GA4.
 - Add product-level margin, new vs returning customers and cohort analysis.

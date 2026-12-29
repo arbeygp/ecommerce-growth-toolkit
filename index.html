@@ -43,20 +43,23 @@
     <section class="tab-panel" id="meta">
       <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
       <div class="form-card import-card">
-        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Puedes importar campañas, conjuntos o anuncios, siempre que las filas correspondan al mismo periodo.</p></div><span class="chip">NUEVO · V1.1</span></div>
+        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.3</span></div>
         <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar archivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
-        <div id="csvStatus" class="csv-status" aria-live="polite">Admite separadores coma o punto y coma y encabezados comunes en español e inglés.</div>
-        <div id="csvMapping" class="mapping-grid" hidden></div>
+        <div id="csvStatus" class="csv-status" aria-live="polite">Admite coma, punto y coma o tabulador. Todas las columnas se conservan, aunque no tengan un KPI predefinido.</div>
+        
         <div id="csvPreviewWrap" class="table-wrap preview-wrap" hidden><h4>Vista previa (primeras filas)</h4><div id="csvPreview"></div></div>
-        <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Importar métricas seleccionadas</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
-        <p class="tiny-note">Nota: importa totales del archivo y reemplaza los campos de Meta Ads del formulario. No suma datos históricos ya cargados. Verifica moneda, periodo, nivel de reporte y ventana de atribución antes de importar.</p>
+        <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Importar todas las métricas</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
+        <p class="tiny-note">Todas las columnas originales se conservan en el explorador. Los KPIs principales se actualizan solo cuando se detecta una columna compatible. Verifica moneda, periodo, nivel de reporte y ventana de atribución. Alcance puede duplicarse al sumar filas de campañas o conjuntos; revisa la granularidad.</p>
       </div>
 
       <div class="form-card full-report-card">
-        <div class="card-head"><div><h3>Reporte completo de Meta Ads</h3><p>Explora todas las columnas importadas desde el CSV, no solo los KPIs principales.</p></div><span class="chip">52 CAMPOS</span></div>
+        <div class="card-head"><div><h3>Reporte completo de Meta Ads</h3><p>Explora todas las columnas importadas desde el CSV, no solo los KPIs principales.</p></div><span class="chip">CATÁLOGO DINÁMICO</span></div>
         <div id="reportSummary" class="report-summary"><div class="report-stat"><span>Registros CSV</span><b>—</b></div><div class="report-stat"><span>Campañas con gasto</span><b>—</b></div><div class="report-stat"><span>Inversión total</span><b>—</b></div><div class="report-stat"><span>Valor de compras</span><b>—</b></div></div>
         <div class="report-toolbar"><input id="reportSearch" type="search" placeholder="Buscar campaña..." aria-label="Buscar campaña"><select id="reportStatus"><option value="all">Todos los estados</option><option value="spend">Con inversión</option><option value="zero">Sin inversión</option><option value="inactive">Inactivas</option></select><span id="reportCount" class="file-name">Sin archivo importado</span></div>
         <div class="report-groups" id="reportGroups"></div>
+        <div class="metric-catalog-head"><div><h3>Catálogo completo de métricas</h3><p>Resumen automático de cada columna. Los ratios y costos unitarios se muestran como promedios por fila; los volúmenes y valores se totalizan.</p></div></div>
+        <div class="metric-catalog-toolbar"><input id="metricSearch" type="search" placeholder="Buscar cualquier métrica..." aria-label="Buscar métrica"><select id="metricCategory"><option value="all">Todas las categorías</option><option>Entrega y presupuesto</option><option>Compras y rentabilidad</option><option>Checkout y carrito</option><option>Contenido y landing</option><option>Clics y tráfico</option><option>Video</option><option>Mensajería</option><option>Configuración y fechas</option><option>Otras métricas</option></select><span id="metricCatalogCount" class="file-name">Sin archivo importado</span></div>
+        <div id="metricCatalog" class="metric-catalog"></div>
         <div class="table-wrap report-table-wrap"><div id="fullReportTable"><p class="tiny-note">Importa un CSV para consultar todas las métricas y registros.</p></div></div>
       </div>
 
@@ -112,7 +115,7 @@
       <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
       <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
     </section>
-    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.1 · CSV import · Cálculos locales</span></footer>
+    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.3 · Universal CSV · Catálogo dinámico</span></footer>
   </main>
 </div>
 <script src="src/app.js"></script>
