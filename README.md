@@ -152,3 +152,13 @@ Selecting a CSV reads and preserves every source column and row, and populates t
 - Live API connections require provider-approved OAuth applications, server-side credential/token handling, scopes, scheduled sync and provider-specific normalization. These are not implemented in static GitHub Pages v1.6.
 - Do not place OAuth client secrets, access tokens or refresh tokens in public JavaScript or the repository.
 - Each platform export can use different attribution, conversion and revenue definitions. Confirm mapping and reporting period before combining datasets.
+
+
+## v1.7 — Cloud & API foundation (in progress)
+
+- Maintains GitHub Pages and the existing browser-based CSV/XLS/XLSX importers.
+- Adds optional Supabase JS v2 connection using Project URL and publishable key; local mode remains available when cloud is not configured.
+- Adds authentication UI (sign in/sign up), organization/workspace selector, organization creation through the `create-organization` Edge Function, and store selector.
+- Adds Report Studio sections for weekly, monthly and annual executive reporting. Report generation remains staged until the normalized KPI store and integrations are deployed.
+- Provider OAuth/API sync is not yet implemented. Provider cards continue to offer local file import.
+- Configure Supabase URL + publishable key from Integrations. Never enter `service_role`, secret API keys or provider tokens in the browser.
