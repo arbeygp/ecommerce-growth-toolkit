@@ -3,11 +3,11 @@
 ## A. Supabase project
 - [ ] Create Supabase project and select a region close to target users.
 - [ ] Configure Auth email provider and redirect URLs for the GitHub Pages domain.
-- [ ] Apply \`supabase/migrations/202612290001_growth_os_core.sql\` with \`supabase db push\`.
+- [ ] Apply `supabase/migrations/202612290001_growth_os_core.sql` with `supabase db push`.
 - [ ] Review RLS policies with two separate users in separate organizations.
 - [ ] Create a private Storage bucket for source files and add organization-scoped policies before enabling file upload.
 - [ ] Configure server-only Edge Function secrets; never expose the service role key in GitHub Pages.
-- [ ] Deploy \`health\`, \`create-organization\`, and \`ingest-batch\`.
+- [ ] Deploy `health`, `create-organization`, and `ingest-batch`.
 
 ## B. Frontend / workspace
 - [x] Add Supabase JS v2 client.
@@ -16,13 +16,13 @@
 - [x] Add store registration and selection.
 - [x] Preserve existing CSV/XLS/XLSX importers and local mode.
 - [ ] Upload source files to private Storage with organization-scoped object paths.
-- [ ] Normalize uploaded rows into \`metric_facts\` with idempotency keys.
+- [ ] Normalize uploaded rows into `metric_facts` with idempotency keys.
 - [ ] Add explicit cloud-sync action and import status feedback.
 
 ## C. Provider integrations
 For each provider:
 - [ ] Register OAuth application and exact redirect URI.
-- [ ] Validate OAuth \`state\`, scopes and organization context.
+- [ ] Validate OAuth `state`, scopes and organization context.
 - [ ] Exchange authorization code only in an Edge Function.
 - [ ] Encrypt access/refresh tokens before database persistence.
 - [ ] Implement refresh-token rotation and expiry handling.
