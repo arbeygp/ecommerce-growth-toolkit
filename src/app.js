@@ -25,8 +25,18 @@ function render(){
 }
 inputs.forEach(id=>$(id).addEventListener('input',render));
 document.querySelectorAll('.nav').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));$(btn.dataset.tab).classList.add('active');$('pageTitle').textContent=btn.querySelector('span').textContent;}));
-const demo={spend:3000000,impressions:450000,reach:180000,linkClicks:9000,lpv:7200,metaPurchases:75,metaRevenue:15000000,addToCart:850,checkouts:310,revenue:15000000,orders:50,sessions:30000,cogs:6000000,shipping:350000,fees:300000,refunds:150000,purchases:75};
-$('loadDemo').addEventListener('click',()=>{Object.entries(demo).forEach(([k,v])=>$(k).value=v);$('dataStatus').textContent='DATOS DE DEMOSTRACIÓN';render();});
+const demo={spend:980000,impressions:185000,reach:71000,linkClicks:5200,lpv:4450,metaPurchases:29,metaRevenue:5400000,addToCart:330,checkouts:122,revenue:6800000,orders:35,sessions:18200,cogs:2800000,shipping:170000,fees:136000,refunds:70000,purchases:29};
+$('loadDemo').addEventListener('click',()=>{
+  Object.entries(demo).forEach(([k,v])=>{const input=$(k);if(input)input.value=v;});
+  $('dataStatus').textContent='DATOS DE DEMOSTRACIÓN';
+  render();
+  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab==='overview'));
+  document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('active',x.id==='overview'));
+  $('pageTitle').textContent='Resumen general';
+  const button=$('loadDemo'),old=button.textContent;
+  button.textContent='Demo cargada ✓';
+  window.setTimeout(()=>{button.textContent=old;},2200);
+});
 let campaigns=[{name:'Prospecting | Broad',spend:1200000,purchases:28,revenue:5600000},{name:'Remarketing | Website',spend:650000,purchases:22,revenue:4400000}];
 function renderCampaigns(){$('campaignRows').innerHTML=campaigns.map((c,i)=>`<tr><td><input class="campaign-input campaign-name" data-i="${i}" data-k="name" value="${c.name.replace(/"/g,'&quot;')}"></td><td><input class="campaign-input" type="number" min="0" data-i="${i}" data-k="spend" value="${c.spend}"></td><td><input class="campaign-input" type="number" min="0" data-i="${i}" data-k="purchases" value="${c.purchases}"></td><td><input class="campaign-input" type="number" min="0" data-i="${i}" data-k="revenue" value="${c.revenue}"></td><td>${currency(div(c.spend,c.purchases))}</td><td><b class="${div(c.revenue,c.spend)>=2?'good':'warn'}">${mult(div(c.revenue,c.spend))}</b></td><td><button class="delete" data-del="${i}" aria-label="Eliminar campaña">×</button></td></tr>`).join('');}
 $('campaignRows').addEventListener('change',e=>{const el=e.target;if(el.dataset.i!==undefined){campaigns[Number(el.dataset.i)][el.dataset.k]=el.dataset.k==='name'?el.value:Math.max(0,Number(el.value)||0);renderCampaigns();}});
@@ -527,15 +537,18 @@ async function gosCloudLoadStores() {
 }
 function gosCloudRenderProviderStatus(connections) {
   const byProvider=new Map(connections.map(c=>[c.provider,c]));
-  document.querySelectorAll('[data-provider]').forEach(button=>{
-    const article=button.closest('.integration-card');
-    const entry=byProvider.get(button.dataset.provider);
-    const state=article?.querySelector('.integration-state');
-    if (!state) return;
+  document.querySelectorAll('[data-api-status]').forEach(state=>{
+    const entry=byProvider.get(state.dataset.apiStatus);
     state.textContent=entry?.status==='connected'?'API conectada':
       entry?.status==='error'?'Error de conexión':
-      entry?.status==='expired'?'Token vencido':'API no conectada';
+      entry?.status==='expired'?'Token vencido':
+      entry?.status==='pending'?'Autorización pendiente':'OAuth disponible';
     state.className='integration-state '+(entry?.status==='connected'?'cloud-connected':'api-state');
+  });
+  document.querySelectorAll('[data-api-provider]').forEach(button=>{
+    const entry=byProvider.get(button.dataset.apiProvider);
+    button.disabled=entry?.status==='connected';
+    button.textContent=entry?.status==='connected'?'API conectada':'Conectar API';
   });
 }
 async function gosCloudSignOut() {
@@ -614,6 +627,43 @@ document.querySelectorAll('[data-provider]').forEach(button=>button.addEventList
   $('csvFile').click();
 }));
 gosRenderAccountControls();
+function gosHandleOAuthReturn() {
+  const url=new URL(window.location.href);
+  const status=url.searchParams.get('oauth');
+  const provider=url.searchParams.get('provider');
+  if(!status)return;
+  const labels={meta:'Meta Ads',google_ads:'Google Ads',ga4:'Google Analytics 4',linkedin:'LinkedIn Ads',pinterest:'Pinterest Ads'};
+  if(status==='connected')gosCloudFeedback((labels[provider]||provider)+' autorizada correctamente. El conector de descarga de métricas se implementará en la siguiente fase.','success');
+  else gosCloudFeedback('No se completó la autorización de '+(labels[provider]||provider)+'. Código: '+(url.searchParams.get('reason')||'oauth_error'),'error');
+  ['oauth','provider','reason'].forEach(key=>url.searchParams.delete(key));
+  window.history.replaceState({},document.title,url.pathname+url.search+url.hash);
+}
+async function gosCloudStartOAuth(provider) {
+  if(!gosSupabase||!gosCloudUser){gosCloudFeedback('Inicia sesión antes de conectar una plataforma.','error');gosShowAccountAuth('signin');return;}
+  const organizationId=$('cloudOrganization')?.value;
+  if(!organizationId){gosCloudFeedback('Primero crea o selecciona un workspace.','error');$('cloudConsole')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const storeId=$('cloudStore')?.value||null;
+  const button=document.querySelector('[data-api-provider="'+provider+'"]');
+  if(button){button.disabled=true;button.textContent='Conectando…';}
+  try {
+    const {data,error}=await gosSupabase.functions.invoke('oauth-start',{body:{provider,organization_id:organizationId,store_id:storeId}});
+    if(error){
+      let message=error.message||'No fue posible iniciar OAuth.';
+      try{const payload=await error.context?.json?.();if(payload?.error)message=payload.error;}catch{}
+      gosCloudFeedback(message,'error');return;
+    }
+    if(!data?.authorize_url){gosCloudFeedback(data?.error||'No se recibió la URL de autorización.','error');return;}
+    window.location.assign(data.authorize_url);
+  } catch(err) {
+    gosCloudFeedback(err.message||'No fue posible iniciar la conexión API.','error');
+  } finally {
+    if(button){button.disabled=false;button.textContent='Conectar API';}
+  }
+}
+document.querySelectorAll('[data-api-provider]').forEach(button=>{
+  button.addEventListener('click',()=>gosCloudStartOAuth(button.dataset.apiProvider));
+});
+gosHandleOAuthReturn();
 gosCloudInit();
 
 $('goImport')?.addEventListener('click',()=>{
