@@ -1,36 +1,54 @@
-# E-commerce Growth Toolkit
+# E-commerce Growth OS — KPI Toolkit
 
-A lightweight, open-source toolkit for small e-commerce teams to understand campaign performance and unit economics.
+An open-source, browser-based dashboard for e-commerce performance and Meta Ads analysis. Built for small businesses, marketers and e-commerce operators who need to connect media metrics with store economics.
 
-## What it does
+## Current features
 
-- Calculates ROAS, CPA, conversion rate, average order value (AOV), and revenue.
-- Estimates contribution after advertising spend using a configurable gross margin.
-- Calculates break-even ROAS.
-- Runs entirely in the browser: no account, tracking, backend, or external API required.
+### Store performance
+- Revenue, orders, average order value (AOV)
+- Store conversion rate and revenue per session
+- Marketing efficiency ratio (MER)
+- Cost per acquisition (CPA)
 
-## Why it matters
+### Meta Ads metrics
+- Spend, impressions, reach and frequency
+- CPM, link CPC and link CTR
+- Landing page views and cost per landing page view
+- Add-to-cart and checkout costs
+- Meta-attributed purchases, conversion value and ROAS
 
-Small online stores often have ad-platform metrics but lack a simple way to connect advertising performance with business economics. This project offers a transparent, accessible starting point for making better-informed marketing decisions.
+### Funnel diagnostics
+- Impressions → link clicks → landing page views → add to cart → checkout → purchase
+- Stage-to-stage conversion rates
 
-## Run locally
+### Profitability
+- Gross margin and contribution margin
+- Break-even ROAS
+- Contribution after advertising
+- POAS (pre-ad contribution divided by ad spend)
 
-Open `index.html` in any modern browser. No installation required.
+### Campaign comparison
+- Add, edit and remove campaigns
+- Compare spend, purchases, revenue, CPA and ROAS
+- Export KPI inputs and calculated headline metrics to CSV
 
-## Project structure
+## Run
+Open `index.html` in a modern browser. No build step, server, account or API key is required.
 
-- `index.html` — application interface
-- `src/styles.css` — responsive styling
-- `src/app.js` — calculations and interaction
+## Important data notes
+This version uses manual inputs and illustrative demo values. It does not connect to Meta Marketing API, Shopify, WooCommerce, GA4 or any live data source. Meta-attributed revenue and store revenue are separate inputs because attribution windows and reporting definitions can differ.
 
-## Notes
+Profitability is a simplified estimate. It excludes fixed overhead, taxes, financing costs and any variable costs not entered by the user.
 
-This is an educational planning tool. Results depend on the inputs provided and do not replace accounting or financial advice.
+## Roadmap
+1. Import campaign reports from Meta Ads CSV exports.
+2. Add date ranges and saved reporting periods.
+3. Add product-level profitability and cohort / repeat-purchase metrics.
+4. Add integrations with Meta Marketing API and store platforms, with explicit user authorization.
+5. Add alerts, benchmarks and AI-assisted interpretation with transparent formulas.
 
 ## Contributing
-
-Issues, suggestions, translations, and improvements are welcome. Please open an issue or submit a pull request.
+Bug reports, feature requests, translations and pull requests are welcome.
 
 ## License
-
-MIT — see `LICENSE`.
+MIT.
