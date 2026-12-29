@@ -235,3 +235,17 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
 .integration-action.api-connect-action:hover{background:rgba(126,168,255,.14)}
 .integration-action:disabled{opacity:.72;cursor:default}
 @media(max-width:680px){.account-auth-panel .cloud-actions .btn{width:100%;min-width:0;max-width:none}}
+
+/* Match global account action button widths */
+#globalSignIn,#globalSignUp,#globalSignOut{
+  width:124px;min-width:124px;max-width:124px;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+}
+.account-auth-panel .cloud-actions .btn{
+  width:132px;min-width:132px;max-width:132px;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+}
+@media(max-width:680px){
+  #globalSignIn,#globalSignUp,#globalSignOut{width:100%;min-width:0;max-width:none}
+  .account-auth-panel .cloud-actions .btn{width:100%;min-width:0;max-width:none}
+}
