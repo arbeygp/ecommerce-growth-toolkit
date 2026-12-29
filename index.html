@@ -24,7 +24,7 @@
     <div class="side-bottom" id="backendStatus"><span class="status-dot"></span> Modo local · Cloud pendiente</div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button></div></header>
+    <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button><div class="account-controls"><div class="account-identity" id="accountIdentity"><span class="account-avatar">G</span><span><b>Cuenta</b><small id="accountEmail">Comprobando sesión…</small></span></div><button class="btn ghost" id="globalSignIn" hidden>Iniciar sesión</button><button class="btn ghost" id="globalSignOut" hidden>Cerrar sesión</button></div></div></header>
     <section class="notice"><b>Importación CSV disponible</b><span>Importa datos de tus plataformas de marketing y e-commerce en CSV o Excel. Growth OS conserva las columnas originales y detecta métricas compatibles.</span></section>
 
     <section class="tab-panel active" id="overview">
@@ -153,7 +153,7 @@
         <div class="integration-hero-copy"><div class="eyebrow">CONNECTED GROWTH ECOSYSTEM</div><h2>Unifica tus canales de adquisición y ventas.</h2><p>Centraliza publicidad, analítica y comercio en un mismo espacio. Importa archivos desde hoy y prepara las conexiones API seguras por proveedor.</p><button class="btn primary" id="goImport">Importar datos</button></div>
         <div class="integration-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">G</div><span class="orbit-node node-meta">M</span><span class="orbit-node node-google">G</span><span class="orbit-node node-shop">S</span><span class="orbit-node node-tiktok">T</span><span class="orbit-node node-ga">A</span></div>
       </div>
-      <div class="cloud-console">
+      <div class="cloud-console" id="cloudConsole">
         <div class="cloud-console-head"><div><span class="eyebrow">GROWTH OS CLOUD</span><h3 id="cloudWorkspaceTitle">Conecta tu workspace</h3><p id="cloudAuthMessage">Configura Supabase para habilitar autenticación, organizaciones, tiendas y sincronización centralizada.</p></div><span id="cloudConnectionPill" class="integration-state api-state">Supabase no configurado</span></div>
         <div class="cloud-config-grid">
           <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://TU-PROJECT-REF.supabase.co" autocomplete="url"></label>
