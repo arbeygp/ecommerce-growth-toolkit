@@ -103,3 +103,15 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
 .cloud-store-create-grid input,.cloud-store-create-grid select{width:100%;min-width:0;background:#0b1426;color:#eef3ff;border:1px solid #30425f;border-radius:9px;padding:9px 10px;font:11px 'DM Sans'}
 @media(max-width:900px){.cloud-store-create-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.cloud-store-create-grid{grid-template-columns:1fr}}
+
+/* Global account access */
+.account-controls{display:flex;align-items:center;gap:8px;margin-left:4px;padding-left:12px;border-left:1px solid rgba(120,145,185,.2)}
+.account-identity{display:flex;align-items:center;gap:8px;min-width:0;padding:0 4px}
+.account-avatar{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#203a49;color:var(--mint);font:800 13px Manrope}
+.account-identity>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.account-identity b{font-size:10px;color:#dfe8f7}
+.account-identity small{font-size:9px;color:#8193af;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-identity.account-is-connected .account-avatar{background:#173f3c;color:var(--mint)}
+#globalSignIn,#globalSignOut{white-space:nowrap}
+@media(max-width:1050px){.account-controls{margin-left:0;padding-left:0;border-left:0}.account-identity small{max-width:105px}}
+@media(max-width:680px){.top-actions{display:flex;flex-wrap:wrap}.account-controls{width:100%;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(120,145,185,.15)}}
