@@ -41,6 +41,16 @@ Deno.serve(async (req: Request) => {
     .select("organization_id").eq("organization_id", body.organization_id)
     .eq("user_id", user.id).maybeSingle();
   if (membershipError || !membership) return Response.json({ error: "Forbidden" }, { status: 403, headers: corsHeaders });
+  if (body.store_id) {
+    const { data: store, error: storeError } = await supabase.from("stores")
+      .select("id").eq("id", body.store_id).eq("organization_id", body.organization_id).maybeSingle();
+    if (storeError || !store) {
+      return Response.json({ error: "Store does not belong to this organization" }, {
+        status: 400, headers: corsHeaders,
+      });
+    }
+  }
+
   const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
   const secretKey = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!secretKey) return Response.json({ error: "Server ingestion credentials are not configured" }, { status: 503, headers: corsHeaders });
