@@ -205,3 +205,6 @@ The initial cloud foundation stores organizations, memberships, stores, integrat
 - Google Ads, LinkedIn Marketing and Pinterest may require provider API product approval and additional provider-specific credentials before report calls are allowed.
 
 - OAuth status wording distinguishes "API autorizada" from ongoing metric synchronization. A provider account being authorized does not by itself mean reports are already syncing.
+
+
+See [OAuth setup and deployment](docs/oauth-setup.md) for provider credentials, callback registration, Edge Function deployment and the current synchronization boundary.
