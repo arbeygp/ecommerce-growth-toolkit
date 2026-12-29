@@ -2,6 +2,13 @@
 
 Growth OS is an open-source, browser-based dashboard for e-commerce teams and digital marketers. It connects Meta Ads delivery and acquisition metrics with store conversion and simplified profitability calculations.
 
+## v1.2 features
+
+- Full 52-column Meta Ads report explorer: displays all source columns and imported records.
+- Report summary: record count, rows with spend, total spend and purchase conversion value.
+- Search campaign names and filter records by spend / inactive status.
+- Metric catalog grouped into delivery, purchases, checkout/cart, content/landing, clicks, video, messaging and configuration.
+
 ## v1.1 features
 
 - Store KPIs: revenue, orders, AOV, conversion rate, MER, revenue per session.
