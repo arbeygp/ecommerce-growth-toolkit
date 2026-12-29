@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple e-commerce marketing calculator for ROAS, CPA, conversion rate and break-even performance.">
+  <title>E-commerce Growth Toolkit</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">OPEN-SOURCE · E-COMMERCE ANALYTICS</p>
+      <h1>Growth, measured clearly.</h1>
+      <p class="intro">A practical calculator to connect advertising metrics with store economics.</p>
+    </header>
+    <section class="panel">
+      <h2>Campaign inputs</h2>
+      <div class="fields">
+        <label>Ad spend <span>(currency)</span><input id="spend" type="number" min="0" step="0.01" value="1000"></label>
+        <label>Revenue <span>(currency)</span><input id="revenue" type="number" min="0" step="0.01" value="3500"></label>
+        <label>Orders<input id="orders" type="number" min="0" step="1" value="50"></label>
+        <label>Website sessions<input id="sessions" type="number" min="0" step="1" value="2000"></label>
+        <label>Gross margin <span>(%)</span><input id="margin" type="number" min="0" max="100" step="0.1" value="55"></label>
+      </div>
+      <button id="calculate" type="button">Calculate performance</button>
+    </section>
+    <section class="results" aria-live="polite">
+      <article class="metric"><p>ROAS</p><strong id="roas">3.50x</strong><small>Revenue ÷ ad spend</small></article>
+      <article class="metric"><p>Cost per order</p><strong id="cpa">20.00</strong><small>Ad spend ÷ orders</small></article>
+      <article class="metric"><p>Conversion rate</p><strong id="cvr">2.50%</strong><small>Orders ÷ sessions</small></article>
+      <article class="metric"><p>Average order value</p><strong id="aov">70.00</strong><small>Revenue ÷ orders</small></article>
+      <article class="metric"><p>Break-even ROAS</p><strong id="ber">1.82x</strong><small>1 ÷ gross margin</small></article>
+      <article class="metric"><p>Contribution after ads</p><strong id="contribution">925.00</strong><small>Revenue × margin − ad spend</small></article>
+    </section>
+    <p class="footnote">Use the same currency for spend and revenue. This simplified estimate excludes taxes, shipping, payment fees, returns, fixed costs and other variable costs.</p>
+    <footer>Built for curious marketers and growing online stores · MIT License</footer>
+  </main>
+  <script src="src/app.js"></script>
+</body>
+</html>
