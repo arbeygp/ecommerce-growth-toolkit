@@ -1,0 +1,10 @@
+project_id = "growth-os"
+
+[functions.health]
+verify_jwt = true
+
+[functions.ingest-batch]
+verify_jwt = true
+
+[functions.create-organization]
+verify_jwt = true
