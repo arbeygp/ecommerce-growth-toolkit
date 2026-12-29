@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
   <title>Growth OS | E-commerce & Meta Ads Analytics</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.4.0">
+  <link rel="stylesheet" href="src/styles.css?v=1.5.0">
 </head>
 <body>
 <div class="app">
@@ -44,7 +44,7 @@
     <section class="tab-panel" id="meta">
       <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
       <div class="form-card import-card">
-        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.4</span></div>
+        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.5</span></div>
         <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar archivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
         <div id="csvStatus" class="csv-status" aria-live="polite">Admite coma, punto y coma o tabulador. Todas las columnas se conservan, aunque no tengan un KPI predefinido.</div>
         
@@ -115,9 +115,29 @@
       <div class="section-head"><div><h2>Marketing Intelligence</h2><p>Indicadores derivados, oportunidades y alertas calculadas desde el CSV importado.</p></div><span class="chip">ANÁLISIS LOCAL</span></div>
       <div id="intelEmpty" class="callout">Importa un reporte CSV de Meta Ads para activar el motor de inteligencia. Los diagnósticos se basan únicamente en las columnas disponibles.</div>
       <div id="intelKpis" class="grid kpi-grid"></div>
-      <div class="grid two-col">
-        <article class="card"><div class="card-head"><div><h3>Diagnóstico automático</h3><p>Alertas basadas en métricas observadas y umbrales transparentes.</p></div><span class="chip">REGLAS</span></div><div id="intelInsights" class="health-list"></div></article>
-        <article class="card"><div class="card-head"><div><h3>Rendimiento por campaña</h3><p>Agrupación automática por nombre de campaña.</p></div></div><div id="intelCampaigns" class="table-wrap"><p class="tiny-note">Sin datos importados.</p></div></article>
+      <div class="intel-overview-strip" id="intelOverviewStrip">
+        <div><span>LECTURA DEL PERIODO</span><b id="intelPeriodLabel">Esperando datos</b><small>Los resultados se calculan desde el CSV importado.</small></div>
+        <div><span>CALIDAD DE DATOS</span><b id="intelDataQuality">Sin evaluar</b><small id="intelDataQualityNote">Importa un archivo para revisar cobertura.</small></div>
+        <div><span>NIVEL DE ANÁLISIS</span><b id="intelGranularity">Por identificar</b><small>Campaña, conjunto o anuncio.</small></div>
+      </div>
+      <div class="grid two-col intel-main-grid">
+        <article class="card intel-diagnostics"><div class="card-head"><div><h3>Diagnóstico automático</h3><p>Alertas basadas en métricas observadas y umbrales transparentes.</p></div><span class="chip">REGLAS</span></div><div id="intelInsights" class="health-list"></div></article>
+        <article class="card"><div class="card-head"><div><h3>Distribución de inversión</h3><p>Campañas con mayor gasto y su valor atribuido.</p></div><span class="chip">TOP 8</span></div><div id="intelSpendChart" class="intel-chart"><p class="tiny-note">Sin datos importados.</p></div></article>
+      </div>
+      <div class="form-card intel-explorer-card">
+        <div class="card-head"><div><h3>Explorador de rendimiento</h3><p>Compara campañas, conjuntos y anuncios con métricas calculadas a partir de sus componentes.</p></div><span class="chip">DRILL-DOWN</span></div>
+        <div class="intel-explorer-toolbar">
+          <label>Nivel de análisis<select id="intelLevel"><option value="campaign">Campañas</option><option value="adset">Conjuntos de anuncios</option><option value="ad">Anuncios</option></select></label>
+          <label>Buscar<input id="intelEntitySearch" type="search" placeholder="Buscar nombre..."></label>
+          <label>Ordenar por<select id="intelSort"><option value="spend">Inversión</option><option value="roas">ROAS</option><option value="purchases">Compras</option><option value="cpa">CPA</option><option value="value">Valor de compras</option></select></label>
+        </div>
+        <div id="intelExplorerSummary" class="explorer-summary"></div>
+        <div id="intelExplorerTable" class="table-wrap intel-explorer-table"><p class="tiny-note">Importa un CSV para explorar el rendimiento.</p></div>
+        <p class="tiny-note">Los ratios se recalculan a partir de los totales de cada grupo. No se promedian los ROAS ni los CPA de las filas.</p>
+      </div>
+      <div class="grid two-col intel-secondary-grid">
+        <article class="card"><div class="card-head"><div><h3>Mejores anuncios</h3><p>Ordenados por ROAS cuando hay datos de anuncios.</p></div><span class="chip">TOP PERFORMANCE</span></div><div id="intelTopAds" class="table-wrap"><p class="tiny-note">Sin datos importados.</p></div></article>
+        <article class="card"><div class="card-head"><div><h3>Oportunidades de revisión</h3><p>Elementos con gasto y sin compras atribuidas.</p></div><span class="chip">ATENCIÓN</span></div><div id="intelReviewItems" class="table-wrap"><p class="tiny-note">Sin datos importados.</p></div></article>
       </div>
       <div class="form-card" style="margin-top:14px"><div class="card-head"><div><h3>Historial local de importaciones</h3><p>Las importaciones se guardan en este navegador. No se envían a ningún servidor.</p></div><div class="top-actions"><button class="btn ghost" id="downloadBackup">Descargar respaldo</button><label class="file-label" for="restoreBackup">Restaurar respaldo</label><input id="restoreBackup" type="file" accept="application/json,.json" hidden><button class="btn ghost" id="clearLocalHistory">Borrar historial local</button></div></div><div id="localHistory" class="table-wrap"><p class="tiny-note">Todavía no hay importaciones guardadas.</p></div><p class="tiny-note">El almacenamiento depende del navegador y del espacio disponible. Exporta tus reportes para conservar una copia externa.</p></div>
     </section>
@@ -127,8 +147,8 @@
       <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
       <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
     </section>
-    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.4 · Universal CSV · Local Intelligence</span></footer>
+    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.5 · Marketing Intelligence Platform</span></footer>
   </main>
 </div>
-<script src="src/app.js?v=1.4.0"></script>
+<script src="src/app.js?v=1.5.0"></script>
 </body></html>

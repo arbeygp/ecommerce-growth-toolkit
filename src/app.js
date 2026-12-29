@@ -151,6 +151,11 @@ $('metricSearch').addEventListener('input',buildMetricCatalog);$('metricCategory
 
 render();renderCampaigns();
 
+// v1.5 interactive analysis controls
+['intelLevel','intelSort'].forEach(id=>$(id)?.addEventListener('change',gosRenderExplorer));
+$('intelEntitySearch')?.addEventListener('input',gosRenderExplorer);
+
+
 
 // Growth OS v1.4: browser-local persistence + derived analytics + campaign intelligence.
 const GOS_STORE_KEY='growth-os-local-v1';
@@ -197,9 +202,75 @@ function gosRenderCampaigns(){
  const list=[...map.values()].sort((a,b)=>b.spend-a.spend);
  $('intelCampaigns').innerHTML=`<table><thead><tr><th>Campaña</th><th>Gasto</th><th>Compras</th><th>Valor</th><th>CPA</th><th>ROAS</th></tr></thead><tbody>${list.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${currency(c.spend)}</td><td>${c.purchases.toLocaleString('es-CO')}</td><td>${currency(c.value)}</td><td>${currency(div(c.spend,c.purchases))}</td><td><b class="${div(c.value,c.spend)>=2?'good':'warn'}">${mult(div(c.value,c.spend))}</b></td></tr>`).join('')}</tbody></table>`;
 }
+
+function gosFindLevelColumn(level){
+ if(level==='ad') return gosColumn(['Ad name','Nombre del anuncio','Ad']);
+ if(level==='adset') return gosColumn(['Ad set name','Ad set','Nombre del conjunto de anuncios','Conjunto de anuncios']);
+ return gosColumn(['Campaign name','Nombre de campaña','Campaign']);
+}
+function gosGroupRows(level){
+ const nameIdx=gosFindLevelColumn(level),ix=detectStandardColumns();
+ if(nameIdx<0)return {nameIdx,items:[]};
+ const map=new Map();
+ parsedRows.forEach(row=>{
+  const name=String(row[nameIdx]||'Sin nombre').trim()||'Sin nombre';
+  if(!map.has(name))map.set(name,{name,spend:0,purchases:0,value:0,impressions:0,clicks:0,reach:0,lpv:0,carts:0,checkouts:0,rows:0});
+  const g=map.get(name);
+  const add=(key,idx)=>{if(idx>=0)g[key]+=num(row[idx]);};
+  add('spend',ix.spend);add('impressions',ix.impressions);add('reach',ix.reach);
+  add('clicks',ix.outboundClicks>=0?ix.outboundClicks:ix.uniqueLinkClicks);
+  add('lpv',ix.landingPageViews);add('carts',ix.addToCart);add('checkouts',ix.checkouts);
+  if(ix.purchases>=0){
+   if(ix.purchases===ix.results&&ix.resultIndicator>=0&&!/purchase|compra/i.test(String(row[ix.resultIndicator]||''))){}
+   else g.purchases+=num(row[ix.purchases]);
+  }
+  add('value',ix.purchaseValue);g.rows++;
+ });
+ return {nameIdx,items:[...map.values()].map(g=>({...g,cpa:div(g.spend,g.purchases),roas:div(g.value,g.spend),ctr:div(g.clicks,g.impressions),cpc:div(g.spend,g.clicks)}))};
+}
+function gosRenderSpendChart(){
+ const groups=gosGroupRows('campaign').items.filter(x=>x.spend>0).sort((a,b)=>b.spend-a.spend).slice(0,8);
+ if(!groups.length){$('intelSpendChart').innerHTML='<p class="tiny-note">No hay campañas con inversión disponible.</p>';return;}
+ const max=Math.max(...groups.map(x=>Math.max(x.spend,x.value)),1);
+ $('intelSpendChart').innerHTML=groups.map(g=>`<div class="intel-chart-row"><div class="intel-chart-label" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</div><div class="intel-chart-bars"><div class="intel-bar spend" style="width:${Math.max(2,g.spend/max*100)}%"></div><div class="intel-bar revenue" style="width:${Math.max(0,g.value/max*100)}%"></div></div><div class="intel-chart-values"><b>${currency(g.spend)}</b><span>${currency(g.value)}</span></div></div>`).join('')+'<div class="intel-chart-legend"><span><i class="spend"></i> Inversión</span><span><i class="revenue"></i> Valor atribuido</span></div>';
+}
+function gosRenderExplorer(){
+ const level=$('intelLevel')?.value||'campaign',query=norm($('intelEntitySearch')?.value||''),sort=$('intelSort')?.value||'spend';
+ const {nameIdx,items}=gosGroupRows(level);
+ const labels={campaign:'campañas',adset:'conjuntos de anuncios',ad:'anuncios'};
+ if(nameIdx<0){
+  const expected=level==='ad'?'Ad name':level==='adset'?'Ad set name':'Campaign name';
+  $('intelExplorerSummary').innerHTML='';
+  $('intelExplorerTable').innerHTML=`<p class="tiny-note">No se encontró la columna <b>${expected}</b>. Importa un reporte con ese nivel de desglose para activar esta vista.</p>`;
+  return;
+ }
+ const filtered=items.filter(x=>!query||norm(x.name).includes(query)).sort((a,b)=>sort==='cpa'?(a.cpa||Infinity)-(b.cpa||Infinity):(b[sort]||0)-(a[sort]||0));
+ const totalSpend=filtered.reduce((s,x)=>s+x.spend,0),totalPurchases=filtered.reduce((s,x)=>s+x.purchases,0),totalValue=filtered.reduce((s,x)=>s+x.value,0);
+ $('intelExplorerSummary').innerHTML=[['Elementos',filtered.length],['Inversión',currency(totalSpend)],['Compras',totalPurchases.toLocaleString('es-CO')],['ROAS combinado',mult(div(totalValue,totalSpend))]].map(x=>`<div class="explorer-stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('intelExplorerTable').innerHTML=`<table><thead><tr><th>${labels[level].slice(0,-1).toUpperCase()}</th><th>Gasto</th><th>Compras</th><th>Valor atribuido</th><th>CPA</th><th>ROAS</th><th>CTR</th><th>Filas</th></tr></thead><tbody>${filtered.map(g=>`<tr><td class="entity-cell" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</td><td>${currency(g.spend)}</td><td>${g.purchases.toLocaleString('es-CO')}</td><td>${currency(g.value)}</td><td>${currency(g.cpa)}</td><td><b class="${g.roas>=2?'good':g.roas>0?'warn':'bad'}">${mult(g.roas)}</b></td><td>${pct(g.ctr)}</td><td>${g.rows}</td></tr>`).join('')||'<tr><td colspan="8">No hay resultados para este filtro.</td></tr>'}</tbody></table>`;
+}
+function gosRenderRankings(){
+ const ads=gosGroupRows('ad').items;
+ const top=$('intelTopAds'),review=$('intelReviewItems');
+ if(!ads.length){top.innerHTML='<p class="tiny-note">El CSV no incluye Ad name. Importa un reporte a nivel anuncio para ver este ranking.</p>';review.innerHTML='<p class="tiny-note">Se necesita el nombre del anuncio para identificar oportunidades a este nivel.</p>';return;}
+ const winners=[...ads].filter(x=>x.spend>0&&x.purchases>0).sort((a,b)=>b.roas-a.roas).slice(0,6);
+ const waste=[...ads].filter(x=>x.spend>0&&x.purchases===0).sort((a,b)=>b.spend-a.spend).slice(0,6);
+ const table=arr=>arr.length?`<table><thead><tr><th>Anuncio</th><th>Gasto</th><th>Compras</th><th>ROAS</th></tr></thead><tbody>${arr.map(x=>`<tr><td class="entity-cell" title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</td><td>${currency(x.spend)}</td><td>${x.purchases}</td><td><b class="${x.roas>=2?'good':'warn'}">${mult(x.roas)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="tiny-note">No hay elementos que cumplan estos criterios en el archivo.</p>';
+ top.innerHTML=table(winners);review.innerHTML=table(waste);
+}
+function gosRenderQuality(){
+ const ix=detectStandardColumns(),found=Object.values(ix).filter(v=>v>=0).length,unique=headers.length;
+ const dateStart=gosColumn(['Reporting starts','Fecha de inicio del informe']),dateEnd=gosColumn(['Reporting ends','Fecha de finalización del informe']);
+ $('intelDataQuality').textContent=`${Math.round(found/Math.max(1,unique)*100)}% campos estándar`;
+ $('intelDataQualityNote').textContent=`${found} correspondencias detectadas · ${unique} columnas conservadas`;
+ $('intelPeriodLabel').textContent=dateStart>=0&&dateEnd>=0?`${parsedRows[0]?.[dateStart]||'—'} a ${parsedRows[0]?.[dateEnd]||'—'}`:'Periodo no identificado';
+ const hasAd=gosFindLevelColumn('ad')>=0,hasSet=gosFindLevelColumn('adset')>=0;
+ $('intelGranularity').textContent=hasAd?'Anuncio':hasSet?'Conjunto / campaña':'Campaña / sin identificar';
+}
+
 function gosRenderIntelligence(){
  const empty=$('intelEmpty');if(!parsedRows.length){empty.hidden=false;$('intelKpis').innerHTML='';$('intelInsights').innerHTML='';$('intelCampaigns').innerHTML='<p class="tiny-note">Sin datos importados.</p>';return;}
- empty.hidden=true;const d=gosDerived();
+ empty.hidden=true;const d=gosDerived();gosRenderQuality();gosRenderSpendChart();gosRenderExplorer();gosRenderRankings();
  $('intelKpis').innerHTML=[gosMetricCard('CPM',currency(d.cpm),'Inversión / impresiones × 1.000'),gosMetricCard('CTR enlace',pct(d.ctr),'Clics enlace / impresiones'),gosMetricCard('CPC enlace',currency(d.cpc),'Inversión / clics enlace'),gosMetricCard('Frecuencia',d.frequency.toFixed(2),'Impresiones / alcance'),gosMetricCard('CPA',currency(d.cpa),'Inversión / compras'),gosMetricCard('ROAS',mult(d.roas),'Valor de compras / inversión'),gosMetricCard('Landing rate',pct(d.lpvRate),'Landing views / clics'),gosMetricCard('Checkout → compra',pct(d.purchaseRate),'Compras / inicios de pago')].join('');
  const insights=[];
  if(d.spend<=0)insights.push(gosInsight('neutral','Sin inversión detectable','No se encontró gasto mayor que cero. Verifica la columna Amount spent y la moneda.'));
@@ -229,7 +300,7 @@ gosHistory=gosReadHistory();gosRenderHistory();if(gosRestoreCurrent())gosRenderI
 
 $('downloadBackup').addEventListener('click',()=>{
  const raw=localStorage.getItem(GOS_STORE_KEY);if(!raw){$('csvStatus').className='csv-status error';$('csvStatus').textContent='Todavía no hay datos guardados para respaldar.';return;}
- const payload={product:'Growth OS',version:'1.4.0',exportedAt:new Date().toISOString(),dataset:JSON.parse(raw),history:gosHistory};
+ const payload={product:'Growth OS',version:'1.5.0',exportedAt:new Date().toISOString(),dataset:JSON.parse(raw),history:gosHistory};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='growth-os-local-backup.json';a.click();URL.revokeObjectURL(url);
 });
 $('restoreBackup').addEventListener('change',async e=>{

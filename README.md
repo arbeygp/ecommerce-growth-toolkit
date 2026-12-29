@@ -94,3 +94,25 @@ Selecting a CSV reads and preserves every source column and row, and populates t
 - Reach and frequency can be non-additive when the CSV contains multiple campaign/ad-set/ad rows. Aggregated values must be interpreted at the report's selected level.
 - ROAS uses purchase conversion value divided by spend; attribution and reporting windows must be consistent.
 - Diagnostic thresholds are configurable in future releases and are not universal performance benchmarks.
+
+
+## v1.5 — Marketing Intelligence Platform
+
+### Product and visual improvements
+- Refined dark SaaS visual system with stronger hierarchy, responsive intelligence panels, campaign investment/value visualization and improved card/table treatment.
+- Added an interactive performance explorer for campaign, ad set and ad levels when the corresponding name column exists in the CSV.
+- Added combined group-level metrics: spend, purchases, attributed purchase value, CPA, ROAS, CTR and source row count. Ratios are recalculated from group totals.
+- Added a campaign investment/value comparison chart, top-performing ad ranking and a review list of ads with spend but no attributed purchases.
+- Added data coverage, reporting-period and detected-granularity indicators.
+- Added search and sort controls to the performance explorer.
+
+### Analytical safeguards
+- Ad-level rankings require an `Ad name` column; ad-set analysis requires an `Ad set name` column. The interface explains when the selected granularity is unavailable.
+- Campaign/ad set/ad aggregates are calculated only from the imported rows. Import one report level and one date range at a time.
+- ROAS and CPA are calculated from aggregated numerator and denominator totals, not averages of row-level ratios.
+- The spend/value visualization uses independent values on a common scale; it is a visual comparison, not profit.
+- Meta attribution and store sales are not interchangeable. Validate attribution window, reporting level and currency before acting.
+- Frequency and reach can be non-additive across rows. Treat totals as directional when the report contains multiple entities.
+
+### Browser storage
+- Local persistence remains browser/device-specific. Export JSON backups regularly; clearing site data can remove the local dataset.
