@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
   <title>Growth OS | E-commerce & Meta Ads Analytics</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.5.0">
+  <link rel="stylesheet" href="src/styles.css?v=1.6.0">
 </head>
 <body>
 <div class="app">
@@ -17,11 +17,12 @@
     <button class="nav" data-tab="profit">＄ <span>Rentabilidad</span></button>
     <button class="nav" data-tab="campaigns">▤ <span>Campañas</span></button>
     <button class="nav" data-tab="intelligence">✦ <span>Inteligencia</span></button>
+    <button class="nav" data-tab="integrations">◎ <span>Integraciones</span></button>
     <div class="side-bottom"><span class="status-dot"></span> CSV import · Local analytics</div>
   </aside>
   <main class="main">
     <header class="topbar"><div><div class="eyebrow">E-COMMERCE PERFORMANCE CENTER</div><h1 id="pageTitle">Resumen general</h1><p>Conecta inversión publicitaria, ventas y rentabilidad en un solo lugar.</p></div><div class="top-actions"><button class="btn ghost" id="loadDemo">Cargar demo</button><button class="btn primary" id="exportCsv">Exportar reporte</button></div></header>
-    <section class="notice"><b>Importación CSV disponible</b><span>Sube un reporte exportado desde Meta Ads. Growth OS detecta columnas habituales, muestra una vista previa y permite revisar la correspondencia antes de importar. No se conecta a tu cuenta publicitaria.</span></section>
+    <section class="notice"><b>Importación CSV disponible</b><span>Importa datos de tus plataformas de marketing y e-commerce en CSV o Excel. Growth OS conserva las columnas originales y detecta métricas compatibles.</span></section>
 
     <section class="tab-panel active" id="overview">
       <div class="section-head"><div><h2>Indicadores principales</h2><p>Vista ejecutiva del periodo analizado.</p></div><span class="period-pill" id="dataStatus">DATOS MANUALES / DEMO</span></div>
@@ -44,13 +45,14 @@
     <section class="tab-panel" id="meta">
       <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
       <div class="form-card import-card">
-        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.5</span></div>
-        <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar archivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
-        <div id="csvStatus" class="csv-status" aria-live="polite">Admite coma, punto y coma o tabulador. Todas las columnas se conservan, aunque no tengan un KPI predefinido.</div>
+        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">MULTI-SOURCE · CSV + EXCEL · V1.6</span></div>
+        <div class="source-select-row"><label>Fuente de datos<select id="sourcePlatform"><option value="meta">Meta Ads</option><option value="google">Google Ads</option><option value="ga4">Google Analytics 4</option><option value="shopify">Shopify</option><option value="woocommerce">WooCommerce</option><option value="tiktok">TikTok Ads</option><option value="pinterest">Pinterest Ads</option><option value="linkedin">LinkedIn Ads</option><option value="xads">X Ads</option><option value="generic">Otro CSV / Excel</option></select></label><span class="source-hint" id="sourceHint">Importa un informe exportado desde Meta Ads.</span></div>
+        <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar CSV o Excel</label><input id="csvFile" type="file" accept=".csv,.xlsx,.xls,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
+        <div id="csvStatus" class="csv-status" aria-live="polite">Admite CSV, XLSX y XLS. Selecciona el origen para aplicar detección de métricas; todas las columnas se conservan.</div>
         
         <div id="csvPreviewWrap" class="table-wrap preview-wrap" hidden><h4>Vista previa (primeras filas)</h4><div id="csvPreview"></div></div>
         <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Aplicar importación completa</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
-        <p class="tiny-note">Todas las columnas originales se conservan en el explorador. Los KPIs principales se actualizan solo cuando se detecta una columna compatible. Verifica moneda, periodo, nivel de reporte y ventana de atribución. Alcance puede duplicarse al sumar filas de campañas o conjuntos; revisa la granularidad.</p>
+        <p class="tiny-note">Todas las columnas originales se conservan. Los KPIs se actualizan cuando se detectan campos compatibles. Para conexiones API automáticas se requiere autorización segura del proveedor. Verifica moneda, periodo, nivel de reporte y ventana de atribución. Alcance puede duplicarse al sumar filas de campañas o conjuntos; revisa la granularidad.</p>
       </div>
 
       <div class="form-card full-report-card">
@@ -142,13 +144,33 @@
       <div class="form-card" style="margin-top:14px"><div class="card-head"><div><h3>Historial local de importaciones</h3><p>Las importaciones se guardan en este navegador. No se envían a ningún servidor.</p></div><div class="top-actions"><button class="btn ghost" id="downloadBackup">Descargar respaldo</button><label class="file-label" for="restoreBackup">Restaurar respaldo</label><input id="restoreBackup" type="file" accept="application/json,.json" hidden><button class="btn ghost" id="clearLocalHistory">Borrar historial local</button></div></div><div id="localHistory" class="table-wrap"><p class="tiny-note">Todavía no hay importaciones guardadas.</p></div><p class="tiny-note">El almacenamiento depende del navegador y del espacio disponible. Exporta tus reportes para conservar una copia externa.</p></div>
     </section>
 
+
+    <section class="tab-panel" id="integrations">
+      <div class="integration-hero">
+        <div class="integration-hero-copy"><div class="eyebrow">CONNECTED GROWTH ECOSYSTEM</div><h2>Unifica tus canales de adquisición y ventas.</h2><p>Centraliza publicidad, analítica y comercio en un mismo espacio. Importa archivos desde hoy y prepara las conexiones API seguras por proveedor.</p><button class="btn primary" id="goImport">Importar datos</button></div>
+        <div class="integration-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">G</div><span class="orbit-node node-meta">M</span><span class="orbit-node node-google">G</span><span class="orbit-node node-shop">S</span><span class="orbit-node node-tiktok">T</span><span class="orbit-node node-ga">A</span></div>
+      </div>
+      <div class="section-head"><div><h2>Fuentes disponibles</h2><p>Selecciona una plataforma para importar sus reportes.</p></div><span class="chip">9 CONECTORES</span></div>
+      <div class="integration-grid">
+        <article class="integration-card featured"><div class="integration-card-top"><span class="provider-logo meta-logo">M</span><span class="integration-state file-state">Importación disponible</span></div><h3>Meta Ads</h3><p>Campañas, conjuntos, anuncios, impresiones, clics, compras y valor atribuido.</p><button class="integration-action" data-provider="meta">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo google-logo">G</span><span class="integration-state file-state">Importación disponible</span></div><h3>Google Ads</h3><p>Coste, impresiones, clics, conversiones, valor de conversión y campañas.</p><button class="integration-action" data-provider="google">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo ga-logo">A</span><span class="integration-state file-state">Importación disponible</span></div><h3>Google Analytics 4</h3><p>Sesiones, usuarios, eventos, compras, ingresos y adquisición.</p><button class="integration-action" data-provider="ga4">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo shop-logo">S</span><span class="integration-state file-state">Importación disponible</span></div><h3>Shopify</h3><p>Pedidos, ventas, descuentos, devoluciones, productos y clientes.</p><button class="integration-action" data-provider="shopify">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo woo-logo">W</span><span class="integration-state file-state">Importación disponible</span></div><h3>WooCommerce</h3><p>Pedidos, productos, estados, ingresos, impuestos y envíos.</p><button class="integration-action" data-provider="woocommerce">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo tiktok-logo">T</span><span class="integration-state file-state">Importación disponible</span></div><h3>TikTok Ads</h3><p>Gasto, alcance, reproducciones, clics, conversiones y ROAS.</p><button class="integration-action" data-provider="tiktok">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo pinterest-logo">P</span><span class="integration-state file-state">Importación disponible</span></div><h3>Pinterest Ads</h3><p>Impresiones, engagement, clics, conversiones y valor de compra.</p><button class="integration-action" data-provider="pinterest">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo linkedin-logo">in</span><span class="integration-state file-state">Importación disponible</span></div><h3>LinkedIn Ads</h3><p>Impresiones, clics, leads, gasto, conversiones y coste por resultado.</p><button class="integration-action" data-provider="linkedin">Importar reporte <span>↗</span></button></article>
+        <article class="integration-card"><div class="integration-card-top"><span class="provider-logo x-logo">X</span><span class="integration-state file-state">Importación disponible</span></div><h3>X Ads</h3><p>Inversión, impresiones, interacciones, clics y conversiones.</p><button class="integration-action" data-provider="xads">Importar reporte <span>↗</span></button></article>
+      </div>
+      <div class="api-readiness"><div><span class="api-readiness-icon">⌁</span><div><h3>Conexiones API seguras</h3><p>Las conexiones directas requieren OAuth, backend y almacenamiento seguro de tokens. Esta versión no solicita ni almacena credenciales de proveedores.</p></div></div><span class="integration-state api-state">API pendiente de backend</span></div>
+    </section>
     <section class="tab-panel" id="campaigns">
       <div class="section-head"><div><h2>Comparador de campañas</h2><p>Registra campañas y compara resultados.</p></div><button class="btn primary" id="addCampaign">+ Añadir campaña</button></div>
       <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
       <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
     </section>
-    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.5 · Marketing Intelligence Platform</span></footer>
+    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.6 · Multi-Channel Growth Platform</span></footer>
   </main>
 </div>
-<script src="src/app.js?v=1.5.0"></script>
+<script src="src/app.js?v=1.6.0"></script>
 </body></html>

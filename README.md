@@ -116,3 +116,39 @@ Selecting a CSV reads and preserves every source column and row, and populates t
 
 ### Browser storage
 - Local persistence remains browser/device-specific. Export JSON backups regularly; clearing site data can remove the local dataset.
+
+
+## v1.6 — Multi-Channel Growth Platform
+
+### Multi-source file import
+- Added CSV, XLSX, XLS and XLSM file selection.
+- Excel workbooks are read in the browser with SheetJS; the first worksheet is imported and its name is reported. Other worksheets remain unchanged in the original file.
+- Added source selector for Meta Ads, Google Ads, GA4, Shopify, WooCommerce, TikTok Ads, Pinterest Ads, LinkedIn Ads and X Ads.
+- Added provider-specific import entry points and source labels in local history/backups.
+- Expanded conservative field detection for common advertising and commerce export headers such as cost/spend, clicks, sessions, conversion value/revenue, orders and purchases.
+- Preserves all original columns and records even when a source-specific field is not mapped to a headline KPI.
+
+### Integrations boundary
+- The integration workspace provides file-import routes for all nine platforms.
+- Direct account synchronization is not active in this static GitHub Pages release. Production API connections require each provider's OAuth consent, registered application credentials, a secure backend/token vault, webhook or scheduled sync infrastructure, and provider-specific scopes.
+- Never put provider client secrets, access tokens or refresh tokens in the public repository or browser JavaScript.
+- GA4, Shopify and WooCommerce exports have different schemas and business definitions. Review mappings before combining their metrics with paid-media reports.
+
+### Data handling
+- XLS/XLSX parsing uses SheetJS loaded from jsDelivr. Excel import therefore needs an internet connection to load the library.
+- Only the first worksheet is imported in v1.6. If the workbook has multiple tabs, export the relevant tab separately before importing.
+- Local browser persistence remains device/browser-specific and subject to browser storage quotas.
+
+### v1.6 multi-source workspace
+- Added source selection and file import profiles for Meta Ads, Google Ads, Google Analytics 4, Shopify, WooCommerce, TikTok Ads, Pinterest Ads, LinkedIn Ads and X Ads.
+- Supports CSV, XLSX, XLS and XLSM. Excel parsing uses SheetJS from jsDelivr and imports the first worksheet in the workbook.
+- Saves the latest dataset separately per selected platform in browser local storage, in addition to the current active dataset and import history. The channel hub can reopen saved provider datasets.
+- Expanded common field aliases for ad spend/cost, clicks, impressions, sessions, conversion counts, orders, revenue and conversion value.
+- Store-platform imports (Shopify, WooCommerce, GA4) can populate store revenue and order fields when compatible columns are detected. Advertising platform imports populate advertising metrics.
+- Added an editorial overview hero, channel hub, source cards, richer card depth, responsive layouts and refined table interactions.
+
+### API connection status
+- Provider cards currently support CSV/Excel import and local dataset storage, not live account synchronization.
+- Live API connections require provider-approved OAuth applications, server-side credential/token handling, scopes, scheduled sync and provider-specific normalization. These are not implemented in static GitHub Pages v1.6.
+- Do not place OAuth client secrets, access tokens or refresh tokens in public JavaScript or the repository.
+- Each platform export can use different attribution, conversion and revenue definitions. Confirm mapping and reporting period before combining datasets.
