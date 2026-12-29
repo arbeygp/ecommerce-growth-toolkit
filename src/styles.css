@@ -223,3 +223,15 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
   .integration-grid{grid-template-columns:1fr}
   .api-readiness{align-items:flex-start;flex-direction:column}
 }
+
+/* Growth OS v1.8.1 — consistent account actions and provider connection controls */
+.account-auth-panel .cloud-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.account-auth-panel .cloud-actions .btn{width:132px;min-width:132px;max-width:132px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.integration-card-actions{width:100%;display:grid;gap:7px;margin-top:auto}
+.integration-card-actions .integration-action{width:100%;min-height:36px;justify-content:space-between}
+.integration-file-note{display:block;color:#8495af;font-size:9px;letter-spacing:.02em;margin-top:-3px}
+.api-coming-soon{display:block;color:#95a3bb;font-size:9px;border:1px dashed #34455f;border-radius:8px;padding:8px 9px;width:100%;text-align:center}
+.integration-action.api-connect-action{background:rgba(126,168,255,.08);border-color:rgba(126,168,255,.27);color:#a9c6ff}
+.integration-action.api-connect-action:hover{background:rgba(126,168,255,.14)}
+.integration-action:disabled{opacity:.72;cursor:default}
+@media(max-width:680px){.account-auth-panel .cloud-actions .btn{width:100%;min-width:0;max-width:none}}
