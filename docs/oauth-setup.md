@@ -79,7 +79,7 @@ The repository's \`supabase/config.toml\` also declares \`verify_jwt = false\` f
 Create a Meta developer app, add the appropriate Facebook Login product, and register the callback URL. Request the required Marketing API permissions. Meta may restrict app access to app roles until the app review/advanced access process is completed.
 
 ### Google Ads / GA4
-Create one Google OAuth web application and use its Client ID/Secret for both provider cards. Register the callback URL. The Google Ads OAuth scope is \`https://www.googleapis.com/auth/adwords\` and requests offline access so refresh tokens can support background jobs. Google Ads API calls also require a Google Ads developer token and approved API access; OAuth alone does not provide that developer token.
+Create one Google OAuth web application and use its Client ID/Secret for both provider cards. Register the callback URL. The Google Ads OAuth scope is \`https://www.googleapis.com/auth/adwords\` and requests offline access so refresh tokens can support background jobs. Enable the Google Ads API in the same Google Cloud project and request an appropriate API access level in the Google Ads API Overview page in Google Cloud Console. Google sunset developer tokens on September 9, 2026; new projects use Google Cloud project access levels instead of requesting a legacy developer token. OAuth authorization is still required to access a user's ad accounts.
 
 ### LinkedIn Ads
 Create a LinkedIn developer app and request the Advertising API product/permissions. The current scopes requested are \`r_ads_reporting\` and \`r_ads\`; LinkedIn must grant the relevant product access for these permissions to work.
