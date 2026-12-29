@@ -337,6 +337,7 @@ function gosCloudSetStatus(text, connected=false) {
   }
   const footer = $('backendStatus');
   if (footer) footer.innerHTML = '<span class="status-dot"></span> ' + (connected ? 'Supabase cloud' : 'Modo local · Cloud pendiente');
+  gosRenderAccountControls();
 }
 function gosCloudClient(url, key) {
   if (!window.supabase?.createClient) throw new Error('No se pudo cargar Supabase JS. Revisa tu conexión a internet.');
@@ -387,6 +388,7 @@ async function gosCloudAuth(mode) {
 }
 async function gosCloudLoadWorkspace() {
   if (!gosSupabase || !gosCloudUser) return;
+  gosRenderAccountControls();
   $('cloudAuthPanel').hidden = true;
   $('cloudWorkspacePanel').hidden = false;
   $('cloudSignOut').disabled = false;
@@ -445,6 +447,7 @@ async function gosCloudSignOut() {
   const {error} = await gosSupabase.auth.signOut();
   if (error) { gosCloudFeedback(error.message,'error'); return; }
   gosCloudUser = null;
+  gosRenderAccountControls();
   $('cloudWorkspacePanel').hidden = true;
   $('cloudAuthPanel').hidden = false;
   gosCloudSetStatus('Supabase listo · Sin sesión');
@@ -481,6 +484,7 @@ async function gosCloudCreateStore() {
 
 $('cloudOrganization')?.addEventListener('change',gosCloudLoadStores);
 $('refreshCloudData')?.addEventListener('click',gosCloudLoadWorkspace);
+gosRenderAccountControls();
 if ($('supabaseUrl')) {
   const saved = gosCloudConfigRead();
   if (saved) { $('supabaseUrl').value = saved.url; $('supabasePublishableKey').value = saved.key; }
@@ -494,3 +498,29 @@ document.querySelectorAll('[data-provider]').forEach(button=>button.addEventList
   $('csvFile').click();
 }));
 gosCloudInit();
+
+
+/* Global account controls — visible from every Growth OS section. */
+function gosRenderAccountControls() {
+  const signedIn = Boolean(gosCloudUser);
+  const email = $('accountEmail');
+  const identity = $('accountIdentity');
+  const signIn = $('globalSignIn');
+  const signOut = $('globalSignOut');
+  if (email) email.textContent = signedIn
+    ? (gosCloudUser.email || 'Sesión autenticada')
+    : 'Sin sesión activa';
+  if (identity) identity.classList.toggle('account-is-connected', signedIn);
+  if (signIn) signIn.hidden = signedIn;
+  if (signOut) signOut.hidden = !signedIn;
+}
+$('globalSignOut')?.addEventListener('click', gosCloudSignOut);
+$('globalSignIn')?.addEventListener('click', () => {
+  const integrationsNav = document.querySelector('[data-tab="integrations"]');
+  integrationsNav?.click();
+  $('cloudConsole')?.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => {
+    if (gosCloudConfigRead()) $('cloudEmail')?.focus();
+    else $('supabaseUrl')?.focus();
+  }, 250);
+});
