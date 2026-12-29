@@ -203,3 +203,5 @@ The initial cloud foundation stores organizations, memberships, stores, integrat
 - Register this callback URL in each provider developer app: `https://nswseglmtpagmevzivme.supabase.co/functions/v1/oauth-callback`.
 - Edge Function Secrets required: `META_CLIENT_ID`, `META_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`, `OAUTH_TOKEN_ENCRYPTION_KEY` and `GROWTH_OS_APP_URL`.
 - Google Ads, LinkedIn Marketing and Pinterest may require provider API product approval and additional provider-specific credentials before report calls are allowed.
+
+- OAuth status wording distinguishes "API autorizada" from ongoing metric synchronization. A provider account being authorized does not by itself mean reports are already syncing.
