@@ -328,7 +328,7 @@ let gosSupabase = null;
 let gosCloudUser = null;
 let gosOrganizations = [];
 let gosStores = [];
-const GOS_APP_VERSION = '1.7.2';
+const GOS_APP_VERSION = '1.8.1';
 
 function gosCloudFeedback(message, kind='') {
   for (const id of ['cloudFeedback','accountAuthFeedback']) {
@@ -539,7 +539,7 @@ function gosCloudRenderProviderStatus(connections) {
   const byProvider=new Map(connections.map(c=>[c.provider,c]));
   document.querySelectorAll('[data-api-status]').forEach(state=>{
     const entry=byProvider.get(state.dataset.apiStatus);
-    state.textContent=entry?.status==='connected'?'API conectada':
+    state.textContent=entry?.status==='connected'?'API autorizada':
       entry?.status==='error'?'Error de conexión':
       entry?.status==='expired'?'Token vencido':
       entry?.status==='pending'?'Autorización pendiente':'OAuth disponible';
@@ -548,7 +548,7 @@ function gosCloudRenderProviderStatus(connections) {
   document.querySelectorAll('[data-api-provider]').forEach(button=>{
     const entry=byProvider.get(button.dataset.apiProvider);
     button.disabled=entry?.status==='connected';
-    button.textContent=entry?.status==='connected'?'API conectada':'Conectar API';
+    button.textContent=entry?.status==='connected'?'API autorizada':'Conectar API';
   });
 }
 async function gosCloudSignOut() {
