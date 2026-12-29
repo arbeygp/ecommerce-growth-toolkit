@@ -184,3 +184,10 @@ The initial cloud foundation stores organizations, memberships, stores, integrat
 - Session state and sign-out are visible from every section.
 - A non-cached `version.json` check notifies users when a newer release is available. Applying an update preserves Supabase sessions and local imports.
 - Each release bumps the CSS/JS asset query versions and updates `version.json`.
+
+
+## v1.7.2 — Integration visual polish and update polling
+
+- Adds the missing integration ecosystem layout styles: orbit illustration, provider cards, API status and responsive behaviour.
+- Restores the Import data hero action to open the file importer.
+- Checks for new releases on load, when the tab becomes visible, and every five minutes. Updates are opt-in via the update banner and do not clear stored sessions or local datasets.
