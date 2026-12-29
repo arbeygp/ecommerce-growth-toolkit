@@ -174,3 +174,13 @@ Selecting a CSV reads and preserves every source column and row, and populates t
 7. In Supabase Auth, configure the allowed site URL and redirect URLs for the GitHub Pages domain. Enable email confirmation according to the desired account policy.
 
 The initial cloud foundation stores organizations, memberships, stores, integration metadata, ingestion batches, normalized metric facts, report runs and alerts. It does not yet implement provider OAuth, token encryption, automatic provider sync, raw-file upload to Storage, metric normalization from incoming files, or report rendering. These remain separate implementation phases.
+
+
+## v1.7.1 — Central account configuration and release updates
+
+- Supabase Project URL and public publishable key are configured once in `src/supabase-config.js`. The publishable key is intended for browser use; privileged keys must never be placed in frontend assets.
+- End users no longer see backend connection fields or a "Save and connect" action.
+- Sign-in and sign-up are available globally from the application header. New accounts use email confirmation and redirect back to the current Growth OS origin.
+- Session state and sign-out are visible from every section.
+- A non-cached `version.json` check notifies users when a newer release is available. Applying an update preserves Supabase sessions and local imports.
+- Each release bumps the CSS/JS asset query versions and updates `version.json`.
