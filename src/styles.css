@@ -115,3 +115,16 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
 #globalSignIn,#globalSignOut{white-space:nowrap}
 @media(max-width:1050px){.account-controls{margin-left:0;padding-left:0;border-left:0}.account-identity small{max-width:105px}}
 @media(max-width:680px){.top-actions{display:flex;flex-wrap:wrap}.account-controls{width:100%;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(120,145,185,.15)}}
+
+
+/* Growth OS v1.7.1 — account access and release updates */
+.account-auth-panel{background:linear-gradient(145deg,#14283a,#111b2e);border:1px solid #31565a;border-radius:15px;padding:18px 20px;margin:0 0 18px;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.account-auth-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.account-auth-heading h2{font:700 19px Manrope;margin:5px 0}.account-auth-heading p{color:#9eacc4;font-size:11px;margin:0}
+.account-auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.account-auth-grid label{display:grid;gap:6px;color:#b8c4d9;font-size:11px;font-weight:600}
+.account-auth-grid input{width:100%;min-width:0;background:#0b1426;color:#eef3ff;border:1px solid #30425f;border-radius:9px;padding:10px 11px;font:12px 'DM Sans'}
+.account-auth-grid input:focus{outline:2px solid #4b8f8a;border-color:transparent}
+.app-update-notice{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(110deg,rgba(25,65,68,.96),rgba(20,38,58,.96));border:1px solid #32705f;border-radius:11px;padding:12px 15px;margin:0 0 18px}
+.app-update-notice[hidden]{display:none}.app-update-notice span{display:flex;flex-direction:column;gap:3px}.app-update-notice b{color:var(--mint);font-size:12px}.app-update-notice small{color:#bdc9dc;font-size:10px}
+@media(max-width:680px){.account-auth-grid{grid-template-columns:1fr}.account-auth-heading{align-items:flex-start}.app-update-notice{align-items:flex-start;flex-direction:column}.app-update-notice .btn{width:100%}}
