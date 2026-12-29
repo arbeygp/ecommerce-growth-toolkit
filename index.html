@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Growth OS: dashboard de KPIs de e-commerce y Meta Ads con importación CSV.">
   <title>Growth OS | E-commerce & Meta Ads Analytics</title>
-  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/styles.css?v=1.4.0">
 </head>
 <body>
 <div class="app">
@@ -16,6 +16,7 @@
     <button class="nav" data-tab="funnel">⌁ <span>Embudo de conversión</span></button>
     <button class="nav" data-tab="profit">＄ <span>Rentabilidad</span></button>
     <button class="nav" data-tab="campaigns">▤ <span>Campañas</span></button>
+    <button class="nav" data-tab="intelligence">✦ <span>Inteligencia</span></button>
     <div class="side-bottom"><span class="status-dot"></span> CSV import · Local analytics</div>
   </aside>
   <main class="main">
@@ -43,12 +44,12 @@
     <section class="tab-panel" id="meta">
       <div class="section-head"><div><h2>Meta Ads performance</h2><p>Métricas de entrega, tráfico, conversión y adquisición.</p></div><span class="chip">META ADS</span></div>
       <div class="form-card import-card">
-        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.3</span></div>
+        <div class="card-head"><div><h3>Importar reporte CSV de Meta Ads</h3><p>Exporta desde Ads Manager en formato CSV. Growth OS conserva todas las columnas originales y detecta automáticamente los campos estándar para alimentar los KPIs.</p></div><span class="chip">UNIVERSAL CSV · V1.4</span></div>
         <div class="import-actions"><label class="file-label" for="csvFile">Seleccionar archivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span id="fileName" class="file-name">Ningún archivo seleccionado</span></div>
         <div id="csvStatus" class="csv-status" aria-live="polite">Admite coma, punto y coma o tabulador. Todas las columnas se conservan, aunque no tengan un KPI predefinido.</div>
         
         <div id="csvPreviewWrap" class="table-wrap preview-wrap" hidden><h4>Vista previa (primeras filas)</h4><div id="csvPreview"></div></div>
-        <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Importar todas las métricas</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
+        <div class="import-actions"><button class="btn primary" id="importCsv" disabled>Aplicar importación completa</button><button class="btn ghost" id="clearCsv" disabled>Cancelar importación</button></div>
         <p class="tiny-note">Todas las columnas originales se conservan en el explorador. Los KPIs principales se actualizan solo cuando se detecta una columna compatible. Verifica moneda, periodo, nivel de reporte y ventana de atribución. Alcance puede duplicarse al sumar filas de campañas o conjuntos; revisa la granularidad.</p>
       </div>
 
@@ -110,13 +111,24 @@
       <p class="disclaimer">Estimación simplificada: no incluye nómina, arriendo, impuestos, costos financieros ni todos los costos variables. Confirma tus definiciones contables antes de decidir.</p>
     </section>
 
+    <section class="tab-panel" id="intelligence">
+      <div class="section-head"><div><h2>Marketing Intelligence</h2><p>Indicadores derivados, oportunidades y alertas calculadas desde el CSV importado.</p></div><span class="chip">ANÁLISIS LOCAL</span></div>
+      <div id="intelEmpty" class="callout">Importa un reporte CSV de Meta Ads para activar el motor de inteligencia. Los diagnósticos se basan únicamente en las columnas disponibles.</div>
+      <div id="intelKpis" class="grid kpi-grid"></div>
+      <div class="grid two-col">
+        <article class="card"><div class="card-head"><div><h3>Diagnóstico automático</h3><p>Alertas basadas en métricas observadas y umbrales transparentes.</p></div><span class="chip">REGLAS</span></div><div id="intelInsights" class="health-list"></div></article>
+        <article class="card"><div class="card-head"><div><h3>Rendimiento por campaña</h3><p>Agrupación automática por nombre de campaña.</p></div></div><div id="intelCampaigns" class="table-wrap"><p class="tiny-note">Sin datos importados.</p></div></article>
+      </div>
+      <div class="form-card" style="margin-top:14px"><div class="card-head"><div><h3>Historial local de importaciones</h3><p>Las importaciones se guardan en este navegador. No se envían a ningún servidor.</p></div><div class="top-actions"><button class="btn ghost" id="downloadBackup">Descargar respaldo</button><label class="file-label" for="restoreBackup">Restaurar respaldo</label><input id="restoreBackup" type="file" accept="application/json,.json" hidden><button class="btn ghost" id="clearLocalHistory">Borrar historial local</button></div></div><div id="localHistory" class="table-wrap"><p class="tiny-note">Todavía no hay importaciones guardadas.</p></div><p class="tiny-note">El almacenamiento depende del navegador y del espacio disponible. Exporta tus reportes para conservar una copia externa.</p></div>
+    </section>
+
     <section class="tab-panel" id="campaigns">
       <div class="section-head"><div><h2>Comparador de campañas</h2><p>Registra campañas y compara resultados.</p></div><button class="btn primary" id="addCampaign">+ Añadir campaña</button></div>
       <div class="table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Compras</th><th>Ingresos</th><th>CPA</th><th>ROAS</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div>
       <div class="callout">El comparador manual es independiente de la importación CSV. En una siguiente iteración añadiremos la agrupación automática por nombre de campaña desde el archivo exportado.</div>
     </section>
-    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.3 · Universal CSV · Catálogo dinámico</span></footer>
+    <footer><span>Growth OS · E-commerce & Meta Ads KPI Toolkit</span><span>v1.4 · Universal CSV · Local Intelligence</span></footer>
   </main>
 </div>
-<script src="src/app.js"></script>
+<script src="src/app.js?v=1.4.0"></script>
 </body></html>

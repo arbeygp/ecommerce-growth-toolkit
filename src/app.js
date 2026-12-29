@@ -111,7 +111,19 @@ function showPreview(){const sample=parsedRows.slice(0,4);$('csvPreview').innerH
 $('csvFile').addEventListener('change',async e=>{const file=e.target.files[0];resetCsv(false);if(!file)return;sourceFileName=file.name;$('fileName').textContent=file.name;try{const text=await file.text();const rows=parseCSV(text);if(rows.length<2)throw new Error('El archivo no contiene encabezados y filas de datos suficientes.');headers=rows[0].map((x,i)=>String(x).trim()||`Columna ${i+1}`);parsedRows=rows.slice(1).filter(r=>r.some(x=>String(x).trim()!=='' )).map(r=>headers.map((_,i)=>r[i]??''));showPreview();renderReport();buildMetricCatalog();const detected=detectStandardColumns();const detectedCount=Object.values(detected).filter(v=>v>=0).length;$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Archivo leído: ${parsedRows.length} filas y ${headers.length} columnas. Se conservarán todas las columnas; ${detectedCount} campos estándar detectados para alimentar los KPIs.`;$('importCsv').disabled=false;$('clearCsv').disabled=false;}catch(err){$('csvStatus').className='csv-status error';$('csvStatus').textContent=err.message;$('importCsv').disabled=true;}});
 function resetCsv(clearFile=true){parsedRows=[];headers=[];sourceFileName='';$('csvPreviewWrap').hidden=true;$('csvPreview').innerHTML='';$('reportSummary').innerHTML='';$('reportGroups').innerHTML='';$('metricCatalog').innerHTML='';$('metricCatalogCount').textContent='Sin archivo importado';$('fullReportTable').innerHTML='<p class="tiny-note">Importa un CSV para consultar todas las métricas y registros.</p>';$('reportCount').textContent='Sin archivo importado';$('importCsv').disabled=true;$('clearCsv').disabled=true;$('csvStatus').className='csv-status';$('csvStatus').textContent='Todas las columnas del CSV se conservarán, incluso si no alimentan un KPI estándar.';if(clearFile){$('csvFile').value='';$('fileName').textContent='Ningún archivo seleccionado';}}
 $('clearCsv').addEventListener('click',()=>resetCsv(true));
-$('importCsv').addEventListener('click',()=>{if(!parsedRows.length)return;const result=autoImportMetrics();$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Importación completa: ${headers.length} de ${headers.length} columnas conservadas y ${result.used} campos estándar detectados. El catálogo muestra todas las métricas; las columnas no estándar siguen disponibles en el explorador.`;});
+$('importCsv').addEventListener('click',()=>{
+ if(!parsedRows.length){
+  $('csvStatus').className='csv-status error';
+  $('csvStatus').textContent='Primero selecciona un archivo CSV válido.';
+  return;
+ }
+ const result=autoImportMetrics();
+ buildMetricCatalog();
+ renderReport();
+ $('csvStatus').className='csv-status success';
+ $('csvStatus').textContent=`Importación aplicada correctamente: ${parsedRows.length} filas y ${headers.length} de ${headers.length} columnas conservadas. ${result.used} campos estándar alimentan los KPIs principales; todas las demás métricas están disponibles en el catálogo y en el reporte completo.`;
+ $('reportSummary').scrollIntoView({behavior:'smooth',block:'start'});
+});
 const reportGroups=[
  {title:'Entrega y presupuesto',fields:['Campaign delivery','Ad set budget','Ad set budget type','Amount spent (COP)','Reach','Impressions','Frequency','CPM (cost per 1,000 impressions) (COP)','Cost per 1,000 Meta Accounts reached (COP)']},
  {title:'Compras y rentabilidad publicitaria',fields:['Purchases conversion value','Purchase ROAS (return on ad spend)','Results','Result indicator','Cost per results','Purchases rate per landing page views','Average purchases conversion value [Incremental attribution all conversions]','% De Compras']},
@@ -138,3 +150,92 @@ $('reportSearch').addEventListener('input',renderReport);$('reportStatus').addEv
 $('metricSearch').addEventListener('input',buildMetricCatalog);$('metricCategory').addEventListener('change',buildMetricCatalog);
 
 render();renderCampaigns();
+
+
+// Growth OS v1.4: browser-local persistence + derived analytics + campaign intelligence.
+const GOS_STORE_KEY='growth-os-local-v1';
+const GOS_HISTORY_KEY='growth-os-history-v1';
+let gosHistory=[];
+function gosReadHistory(){try{const x=JSON.parse(localStorage.getItem(GOS_HISTORY_KEY)||'[]');return Array.isArray(x)?x:[];}catch(_){return[];}}
+function gosWriteHistory(){try{localStorage.setItem(GOS_HISTORY_KEY,JSON.stringify(gosHistory.slice(0,8)));return true;}catch(err){return false;}}
+function gosSnapshot(){return {id:`${Date.now()}-${Math.random().toString(16).slice(2,7)}`,file:sourceFileName||'Importación CSV',savedAt:new Date().toISOString(),rows:parsedRows,headers};}
+function gosPersistCurrent(){
+ const snap=gosSnapshot();
+ try{localStorage.setItem(GOS_STORE_KEY,JSON.stringify(snap));}catch(err){
+  $('csvStatus').className='csv-status error';
+  $('csvStatus').textContent='La importación se procesó, pero el navegador no pudo guardar el conjunto completo. Exporta una copia CSV o libera espacio del almacenamiento local.';
+  return false;
+ }
+ gosHistory=gosHistory.filter(x=>!(x.file===snap.file&&x.rows?.length===snap.rows.length&&x.headers?.length===snap.headers.length));
+ gosHistory.unshift({id:snap.id,file:snap.file,savedAt:snap.savedAt,rowCount:snap.rows.length,columnCount:snap.headers.length,spend:gosSpendTotal(),value:gosPurchaseValueTotal()});
+ gosHistory=gosHistory.slice(0,8);gosWriteHistory();gosRenderHistory();return true;
+}
+function gosRestoreCurrent(){
+ try{const raw=localStorage.getItem(GOS_STORE_KEY);if(!raw)return false;const snap=JSON.parse(raw);if(!snap||!Array.isArray(snap.headers)||!Array.isArray(snap.rows))return false;
+ headers=snap.headers;parsedRows=snap.rows;sourceFileName=snap.file||'Importación guardada';$('fileName').textContent=`${sourceFileName} · guardado local`;
+ showPreview();renderReport();buildMetricCatalog();autoImportMetrics();$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Datos restaurados desde este navegador: ${parsedRows.length} filas y ${headers.length} columnas. Última importación conservada localmente.`;$('clearCsv').disabled=false;$('importCsv').disabled=true;return true;
+ }catch(err){return false;}
+}
+function gosColumn(patterns){return findHeader(patterns);}
+function gosSum(idx){return idx<0?null:parsedRows.reduce((s,r)=>s+num(r[idx]),0);}
+function gosSpendTotal(){const i=gosColumn(['Amount spent (COP)','Amount spent','Importe gastado']);return gosSum(i)||0;}
+function gosPurchaseValueTotal(){const i=gosColumn(['Purchases conversion value','Purchase conversion value']);return gosSum(i)||0;}
+function gosDerived(){
+ const ix=detectStandardColumns();
+ const spend=gosSum(ix.spend)||0, impressions=gosSum(ix.impressions)||0, reach=gosSum(ix.reach)||0;
+ const clicks=gosSum(ix.outboundClicks>=0?ix.outboundClicks:ix.uniqueLinkClicks)||0;
+ const lpv=gosSum(ix.landingPageViews)||0, carts=gosSum(ix.addToCart)||0, checkouts=gosSum(ix.checkouts)||0;
+ const purchases=gosSum(ix.purchases)||0, value=gosSum(ix.purchaseValue)||0;
+ return {spend,impressions,reach,clicks,lpv,carts,checkouts,purchases,value,cpm:div(spend*1000,impressions),cpc:div(spend,clicks),ctr:div(clicks,impressions),frequency:div(impressions,reach),cplpv:div(spend,lpv),costCart:div(spend,carts),costCheckout:div(spend,checkouts),cpa:div(spend,purchases),roas:div(value,spend),lpvRate:div(lpv,clicks),cartRate:div(carts,lpv),checkoutRate:div(checkouts,carts),purchaseRate:div(purchases,checkouts)};
+}
+function gosMetricCard(label,value,detail){return `<article class="intel-kpi"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(detail)}</small></article>`;}
+function gosInsight(kind,title,body){return `<article class="insight-item ${kind}"><b>${escapeHtml(title)}</b><p>${escapeHtml(body)}</p></article>`;}
+function gosRenderCampaigns(){
+ const nameIdx=gosColumn(['Campaign name','Nombre de campaña']);if(nameIdx<0){$('intelCampaigns').innerHTML='<p class="tiny-note">No se encontró una columna de nombre de campaña. Importa un CSV a nivel campaña o con Campaign name.</p>';return;}
+ const ix=detectStandardColumns(),map=new Map();
+ parsedRows.forEach(r=>{const name=String(r[nameIdx]||'Sin nombre').trim()||'Sin nombre';if(!map.has(name))map.set(name,{name,spend:0,purchases:0,value:0,rows:0});const c=map.get(name);c.spend+=ix.spend>=0?num(r[ix.spend]):0;c.purchases+=ix.purchases>=0?num(r[ix.purchases]):0;c.value+=ix.purchaseValue>=0?num(r[ix.purchaseValue]):0;c.rows++;});
+ const list=[...map.values()].sort((a,b)=>b.spend-a.spend);
+ $('intelCampaigns').innerHTML=`<table><thead><tr><th>Campaña</th><th>Gasto</th><th>Compras</th><th>Valor</th><th>CPA</th><th>ROAS</th></tr></thead><tbody>${list.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${currency(c.spend)}</td><td>${c.purchases.toLocaleString('es-CO')}</td><td>${currency(c.value)}</td><td>${currency(div(c.spend,c.purchases))}</td><td><b class="${div(c.value,c.spend)>=2?'good':'warn'}">${mult(div(c.value,c.spend))}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function gosRenderIntelligence(){
+ const empty=$('intelEmpty');if(!parsedRows.length){empty.hidden=false;$('intelKpis').innerHTML='';$('intelInsights').innerHTML='';$('intelCampaigns').innerHTML='<p class="tiny-note">Sin datos importados.</p>';return;}
+ empty.hidden=true;const d=gosDerived();
+ $('intelKpis').innerHTML=[gosMetricCard('CPM',currency(d.cpm),'Inversión / impresiones × 1.000'),gosMetricCard('CTR enlace',pct(d.ctr),'Clics enlace / impresiones'),gosMetricCard('CPC enlace',currency(d.cpc),'Inversión / clics enlace'),gosMetricCard('Frecuencia',d.frequency.toFixed(2),'Impresiones / alcance'),gosMetricCard('CPA',currency(d.cpa),'Inversión / compras'),gosMetricCard('ROAS',mult(d.roas),'Valor de compras / inversión'),gosMetricCard('Landing rate',pct(d.lpvRate),'Landing views / clics'),gosMetricCard('Checkout → compra',pct(d.purchaseRate),'Compras / inicios de pago')].join('');
+ const insights=[];
+ if(d.spend<=0)insights.push(gosInsight('neutral','Sin inversión detectable','No se encontró gasto mayor que cero. Verifica la columna Amount spent y la moneda.'));
+ else {
+  if(d.ctr>0&&d.ctr<.01)insights.push(gosInsight('warning','CTR de enlace inferior al 1%','La proporción de clics sobre impresiones es baja. Revisa audiencia, propuesta creativa y relevancia del anuncio.'));
+  if(d.frequency>=3)insights.push(gosInsight('warning','Frecuencia elevada','La frecuencia agregada es igual o superior a 3. Comprueba fatiga creativa por anuncio y periodo antes de pausar.'));
+  if(d.roas>0&&d.roas<1)insights.push(gosInsight('warning','ROAS inferior a 1.0x','El valor de compra atribuido es inferior al gasto publicitario. Contrasta atribución, margen y ventas de tienda.'));
+  if(d.lpvRate>0&&d.lpvRate<.7)insights.push(gosInsight('warning','Pérdida entre clic y landing','Menos del 70% de clics llega a una landing view. Revisa velocidad, redirecciones y calidad del tráfico.'));
+  if(d.cartRate>0&&d.cartRate<.05)insights.push(gosInsight('neutral','Baja progresión a carrito','Menos del 5% de landing views termina en añadir al carrito. Revisa precio, ficha de producto, oferta y confianza.'));
+  if(d.purchaseRate>0&&d.purchaseRate<.25)insights.push(gosInsight('neutral','Fricción entre checkout y compra','Menos del 25% de inicios de pago termina en compra. Revisa costos de envío, medios de pago y errores de checkout.'));
+  if(!insights.length)insights.push(gosInsight('good','No se detectan alertas con las reglas actuales','Los indicadores disponibles no cruzan los umbrales básicos configurados. Esto no sustituye el análisis de rentabilidad ni la comparación histórica.'));
+ }
+ insights.push(gosInsight('neutral','Alcance de este diagnóstico','Las alertas son reglas orientativas sobre totales importados. Para evitar conclusiones engañosas, analiza frecuencia y tasas también por campaña/anuncio y con el mismo nivel de reporte.'));
+ $('intelInsights').innerHTML=insights.join('');gosRenderCampaigns();
+}
+function gosRenderHistory(){
+ if(!$('localHistory'))return;if(!gosHistory.length){$('localHistory').innerHTML='<p class="tiny-note">Todavía no hay importaciones guardadas en este navegador.</p>';return;}
+ $('localHistory').innerHTML=`<table class="history-table"><thead><tr><th>Archivo</th><th>Fecha de guardado</th><th>Filas</th><th>Columnas</th><th>Inversión</th><th>Valor compras</th></tr></thead><tbody>${gosHistory.map(h=>`<tr><td>${escapeHtml(h.file)}</td><td>${new Date(h.savedAt).toLocaleString('es-CO')}</td><td>${h.rowCount}</td><td>${h.columnCount}</td><td>${currency(h.spend||0)}</td><td>${currency(h.value||0)}</td></tr>`).join('')}</tbody></table>`;
+}
+// Persist only after the user confirms the import; previewing a file does not overwrite saved data.
+$('importCsv').addEventListener('click',()=>{if(parsedRows.length){const ok=gosPersistCurrent();gosRenderIntelligence();if(!ok)return;$('csvStatus').textContent+=` · Guardado local en este navegador.`;}});
+$('clearLocalHistory').addEventListener('click',()=>{if(!confirm('¿Borrar el historial y los datos guardados localmente en este navegador? Esta acción no se puede deshacer.'))return;localStorage.removeItem(GOS_STORE_KEY);localStorage.removeItem(GOS_HISTORY_KEY);gosHistory=[];gosRenderHistory();$('csvStatus').textContent='Historial local eliminado. El archivo actualmente abierto no se ha borrado de la pantalla.';});
+// Re-run intelligence whenever the user visits its section.
+const gosOriginalNav=[...document.querySelectorAll('.nav')];gosOriginalNav.forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='intelligence')gosRenderIntelligence();}));
+// Restore the most recent confirmed import on refresh/revisit.
+gosHistory=gosReadHistory();gosRenderHistory();if(gosRestoreCurrent())gosRenderIntelligence();
+
+$('downloadBackup').addEventListener('click',()=>{
+ const raw=localStorage.getItem(GOS_STORE_KEY);if(!raw){$('csvStatus').className='csv-status error';$('csvStatus').textContent='Todavía no hay datos guardados para respaldar.';return;}
+ const payload={product:'Growth OS',version:'1.4.0',exportedAt:new Date().toISOString(),dataset:JSON.parse(raw),history:gosHistory};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='growth-os-local-backup.json';a.click();URL.revokeObjectURL(url);
+});
+$('restoreBackup').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text()),snap=payload.dataset||payload;
+ if(!Array.isArray(snap.headers)||!Array.isArray(snap.rows)||!snap.headers.length)throw new Error('El archivo no contiene un respaldo válido de Growth OS.');
+ localStorage.setItem(GOS_STORE_KEY,JSON.stringify(snap));headers=snap.headers;parsedRows=snap.rows;sourceFileName=snap.file||file.name;gosHistory=Array.isArray(payload.history)?payload.history:gosHistory;gosWriteHistory();
+ showPreview();renderReport();buildMetricCatalog();autoImportMetrics();$('fileName').textContent=`${sourceFileName} · respaldo restaurado`;$('csvStatus').className='csv-status success';$('csvStatus').textContent=`Respaldo restaurado: ${parsedRows.length} filas y ${headers.length} columnas.`;$('clearCsv').disabled=false;gosRenderHistory();gosRenderIntelligence();
+ }catch(err){$('csvStatus').className='csv-status error';$('csvStatus').textContent=err.message||'No fue posible restaurar el respaldo.';}finally{e.target.value='';}
+});

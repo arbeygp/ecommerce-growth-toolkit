@@ -2,7 +2,7 @@
 
 Growth OS is an open-source, browser-based dashboard for e-commerce teams and digital marketers. It connects Meta Ads delivery and acquisition metrics with store conversion and simplified profitability calculations.
 
-## v1.3 features
+## v1.3.1 features
 
 - Universal CSV import: preserves every source column and every non-empty record, including columns not recognized as standard KPIs.
 - Dynamic metric catalog: automatically categorizes all imported columns, calculates totals for volume/value fields and row-level averages for rates, ratios and unit-cost fields.
@@ -12,7 +12,7 @@ Growth OS is an open-source, browser-based dashboard for e-commerce teams and di
 - CSV parser supports comma, semicolon and tab delimiters, quoted values, escaped quotes and UTF-8 BOM.
 - Search and category filters across the dynamic metric catalog.
 
-## v1.2 features
+## v1.3.1.1 features
 
 - Full Meta Ads report explorer and summary.
 - Search campaign names and filter records by spend / inactive status.
@@ -72,3 +72,25 @@ Issues, translations, bug reports and pull requests are welcome.
 ## License
 
 MIT.
+
+
+## v1.3.1 import button clarification
+Selecting a CSV reads and preserves every source column and row, and populates the complete metric catalog. The action button applies compatible standard fields to the main KPI form and refreshes the full report/catalog; non-standard columns remain available in the full explorer.
+
+
+## v1.4 — Local Marketing Intelligence
+
+### New capabilities
+- Browser-local persistence of the last confirmed CSV import using localStorage. The last dataset is restored on reload in the same browser.
+- Local import history (up to eight entries) with filename, save date, row/column counts, spend and purchase value.
+- Derived Meta Ads KPIs: CPM, link CTR, link CPC, frequency, cost per landing page view, cost per add-to-cart, cost per checkout, CPA, ROAS and funnel progression rates.
+- Automatic campaign-level grouping from the `Campaign name` column, with spend, purchases, purchase value, CPA and ROAS.
+- Rule-based diagnostics with explicit, conservative thresholds and explanatory caveats.
+- No external server, account connection or third-party analytics dependency. Data remains in the browser's local storage.
+
+### Important data notes
+- This release does not connect to Meta Marketing API or store data in a cloud database.
+- Local storage is browser/device-specific and has quota limits. Export a backup before clearing browser data or changing devices.
+- Reach and frequency can be non-additive when the CSV contains multiple campaign/ad-set/ad rows. Aggregated values must be interpreted at the report's selected level.
+- ROAS uses purchase conversion value divided by spend; attribution and reporting windows must be consistent.
+- Diagnostic thresholds are configurable in future releases and are not universal performance benchmarks.
