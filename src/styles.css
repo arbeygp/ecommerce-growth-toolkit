@@ -249,3 +249,9 @@ body{background:radial-gradient(ellipse at 70% -15%,rgba(60,104,145,.16),transpa
   #globalSignIn,#globalSignUp,#globalSignOut{width:100%;min-width:0;max-width:none}
   .account-auth-panel .cloud-actions .btn{width:100%;min-width:0;max-width:none}
 }
+
+
+/* v1.8.2 — Respect the HTML hidden attribute even when component styles set display. */
+[hidden] {
+  display: none !important;
+}
