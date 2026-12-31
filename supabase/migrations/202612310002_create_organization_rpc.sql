@@ -50,3 +50,6 @@ $$;
 revoke all on function public.create_organization(text) from public;
 revoke all on function public.create_organization(text) from anon;
 grant execute on function public.create_organization(text) to authenticated;
+
+-- Make the new RPC visible to PostgREST without waiting for a schema cache refresh.
+notify pgrst, 'reload schema';
