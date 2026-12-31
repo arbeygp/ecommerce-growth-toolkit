@@ -328,7 +328,7 @@ let gosSupabase = null;
 let gosCloudUser = null;
 let gosOrganizations = [];
 let gosStores = [];
-const GOS_APP_VERSION = '1.8.1';
+const GOS_APP_VERSION = '1.8.2';
 
 function gosCloudFeedback(message, kind='') {
   for (const id of ['cloudFeedback','accountAuthFeedback']) {
