@@ -20,7 +20,7 @@ begin
       using errcode = '28000';
   end if;
 
-  v_name := pg_catalog.left(pg_catalog.trim(pg_catalog.coalesce(p_name, '')), 100);
+  v_name := pg_catalog.left(pg_catalog.btrim(coalesce(p_name, ''::text)), 100);
   if pg_catalog.length(v_name) < 2 then
     raise exception 'A valid organization name is required'
       using errcode = '22023';
