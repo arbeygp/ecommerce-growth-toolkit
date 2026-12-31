@@ -104,3 +104,7 @@ This release does not yet fetch advertising reports, orders or analytics metrics
 - The browser may read safe integration metadata through \`integration_directory\`, not token ciphertext.
 - Do not create a browser policy or view that exposes \`access_token_ciphertext\` or \`refresh_token_ciphertext\`.
 - Do not put provider client secrets, service-role keys, or the encryption key in GitHub, frontend JavaScript, or a support chat.
+
+
+### Graph API version
+The Meta OAuth dialog and token exchange endpoints in this integration use Graph API v27.0, the current version verified in Meta's platform versioning documentation on December 31, 2026.
