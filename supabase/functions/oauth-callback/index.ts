@@ -25,7 +25,7 @@ const PROVIDERS: Record<string,{
   clientIdEnv:string;clientSecretEnv:string;tokenUrl:string;
   mode:"form"|"meta"|"pinterest";name:string;
 }> = {
-  meta:{clientIdEnv:"META_CLIENT_ID",clientSecretEnv:"META_CLIENT_SECRET",tokenUrl:"https://graph.facebook.com/v25.0/oauth/access_token",mode:"meta",name:"Meta Ads"},
+  meta:{clientIdEnv:"META_CLIENT_ID",clientSecretEnv:"META_CLIENT_SECRET",tokenUrl:"https://graph.facebook.com/v27.0/oauth/access_token",mode:"meta",name:"Meta Ads"},
   google_ads:{clientIdEnv:"GOOGLE_CLIENT_ID",clientSecretEnv:"GOOGLE_CLIENT_SECRET",tokenUrl:"https://oauth2.googleapis.com/token",mode:"form",name:"Google Ads"},
   ga4:{clientIdEnv:"GOOGLE_CLIENT_ID",clientSecretEnv:"GOOGLE_CLIENT_SECRET",tokenUrl:"https://oauth2.googleapis.com/token",mode:"form",name:"Google Analytics 4"},
   linkedin:{clientIdEnv:"LINKEDIN_CLIENT_ID",clientSecretEnv:"LINKEDIN_CLIENT_SECRET",tokenUrl:"https://www.linkedin.com/oauth/v2/accessToken",mode:"form",name:"LinkedIn Ads"},
