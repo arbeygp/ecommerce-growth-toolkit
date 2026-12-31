@@ -328,7 +328,7 @@ let gosSupabase = null;
 let gosCloudUser = null;
 let gosOrganizations = [];
 let gosStores = [];
-const GOS_APP_VERSION = '1.8.2';
+const GOS_APP_VERSION = '1.8.3';
 
 function gosCloudFeedback(message, kind='') {
   for (const id of ['cloudFeedback','accountAuthFeedback']) {
@@ -508,11 +508,25 @@ async function gosCloudCreateOrganization() {
   try {
     const {data,error}=await gosSupabase.functions.invoke('create-organization',{body:{name}});
     if (error) {
-      gosCloudFeedback('No se pudo crear el workspace: '+error.message+'. Comprueba la Edge Function y sus secretos.','error');
+      let detail=error.message || 'Error desconocido';
+      try {
+        const response=error.context;
+        if (response && typeof response.clone==='function') {
+          const payload=await response.clone().json();
+          const serverDetail=[payload?.error,payload?.details].filter(Boolean).join(' — ');
+          if (serverDetail) detail=serverDetail;
+        }
+      } catch {
+        // Preserve the SDK error when the server response is not JSON.
+      }
+      gosCloudFeedback('No se pudo crear el workspace: '+detail,'error');
       return;
     }
     $('newOrganizationName').value='';
     await gosCloudLoadWorkspace();
+    if (data?.organization?.name) {
+      gosCloudFeedback('Workspace "'+data.organization.name+'" creado correctamente.','success');
+    }
   } catch (err) {
     gosCloudFeedback(err.message || 'No fue posible crear el workspace.','error');
   } finally {
