@@ -108,3 +108,7 @@ This release does not yet fetch advertising reports, orders or analytics metrics
 
 ### Graph API version
 The Meta OAuth dialog and token exchange endpoints in this integration use Graph API v27.0, the current version verified in Meta's platform versioning documentation on December 31, 2026.
+
+
+## OAuth storage privilege fix
+If OAuth callback logs show Postgres `42501 permission denied for table integrations`, apply `supabase/migrations/202612310004_grant_service_role_integrations.sql`. It grants table privileges only to the server-side `service_role`; browser roles retain the column-level access restrictions and cannot read encrypted token columns. No Edge Function redeployment or provider reauthorization is required after this grant; the next OAuth attempt can complete the integration row write.
