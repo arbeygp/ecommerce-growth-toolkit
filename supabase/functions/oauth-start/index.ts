@@ -17,7 +17,7 @@ const PROVIDERS: Record<string, {
   meta: {
     clientIdEnv: "META_CLIENT_ID",
     clientSecretEnv: "META_CLIENT_SECRET",
-    authUrl: "https://www.facebook.com/v25.0/dialog/oauth",
+    authUrl: "https://www.facebook.com/v27.0/dialog/oauth",
     scopes: ["ads_read"],
   },
   google_ads: {
